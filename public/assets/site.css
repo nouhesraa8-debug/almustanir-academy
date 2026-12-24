@@ -722,10 +722,10 @@ body.inner nav.main a[aria-current="page"]{background:rgba(201,162,74,.16);color
 @media (prefers-reduced-motion:reduce){.logo-badge img{animation:none}}
 
 /* ===== قارئ المصحف ===== */
-@font-face{font-family:'QPC Hafs';src:url(fonts/hafs-c.woff2) format('woff2');font-display:block;font-weight:400}
-@font-face{font-family:'QPC Shouba';src:url(fonts/shouba-c.woff2) format('woff2');font-display:block;font-weight:400}
-@font-face{font-family:'QPC Qaloon';src:url(fonts/qaloon-c.woff2) format('woff2');font-display:block;font-weight:400}
-@font-face{font-family:'QPC Warsh';src:url(fonts/warsh-c.woff2) format('woff2');font-display:block;font-weight:400}
+@font-face{font-family:'QPC Hafs';src:url(fonts/hafs.woff2) format('woff2');font-display:block;font-weight:400}
+@font-face{font-family:'QPC Shouba';src:url(fonts/shouba.woff2) format('woff2');font-display:block;font-weight:400}
+@font-face{font-family:'QPC Qaloon';src:url(fonts/qaloon.woff2) format('woff2');font-display:block;font-weight:400}
+@font-face{font-family:'QPC Warsh';src:url(fonts/warsh.woff2) format('woff2');font-display:block;font-weight:400}
 .qbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;
   background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 14px;box-shadow:var(--shadow);margin:18px 0 20px}
 .rtabs{display:flex;gap:6px;flex-wrap:wrap}
