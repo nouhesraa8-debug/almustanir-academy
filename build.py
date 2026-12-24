@@ -647,7 +647,7 @@ def main():
         <p class="lede">الرابط الذي طلبته غير متاح. يمكنك العودة إلى الرئيسية أو إلى مكتبة المتون.</p>
         <p style="margin-top:20px"><a class="btn gold" href="/">الرئيسية</a>
         <a class="btn" href="/mutoon/" style="margin-inline-start:8px">المتون</a></p></div>""",
-        desc="الصفحة غير موجودة في موقع أكاديمية المستنير.", rich=True))
+        desc="الصفحة غير موجودة في موقع أكاديمية المستنير.", rel="/", rich=True))
 
     print("pages:", sorted(str(p.relative_to(PUB)) for p in PUB.rglob("*.html")))
 

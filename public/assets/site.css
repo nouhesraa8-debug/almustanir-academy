@@ -394,7 +394,12 @@ nav.main a[aria-current="page"]{background:#e8f1ec;color:#0d4836}
   .burger span{display:block;height:2px;background:#0d4836;border-radius:2px;margin-inline:9px}
   .board-btn{order:2;padding:9px 12px;font-size:13px}
   header.site{position:sticky}
-  header.site .bar{position:relative}
+  header.site .bar{position:static}
+  header.site{z-index:90}
+  body.inner nav.main a,body.home nav.main a{color:#26332c}
+  body.inner nav.main a:hover,body.home nav.main a:hover{background:#f1ece0;color:#0d4836}
+  body.inner nav.main a[aria-current="page"],body.home nav.main a[aria-current="page"]{
+    background:#e8f1ec;color:#0d4836;font-weight:800}
 }
 /* الأزرار */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;
@@ -800,3 +805,11 @@ body.inner nav.main a[aria-current="page"]{background:rgba(201,162,74,.16);color
 /* الصفحة القصيرة تاخد طولها من سطورها مش فراغ */
 #qbody{min-height:0}
 .qframe{min-height:0}
+/* قائمة الموبايل: ألوان داكنة على الخلفية البيضاء، وترتيب أعلى من المحتوى */
+@media (max-width:980px){
+  header.site{z-index:90}
+  body.inner nav.main a,body.home nav.main a{color:#26332c}
+  body.inner nav.main a:hover,body.home nav.main a:hover{background:#f1ece0;color:#0d4836}
+  body.inner nav.main a[aria-current="page"],body.home nav.main a[aria-current="page"]{
+    background:#e8f1ec;color:#0d4836;font-weight:800}
+}
