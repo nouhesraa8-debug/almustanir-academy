@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://almustanir-academy-cdd.pages.dev/sitemap.xml

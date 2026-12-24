@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>المصحف — أكاديمية المستنير</title>
+<meta name="description" content="صفحات المصحف كاملة بروايات حفص وشعبة وقالون وورش، بتقسيم صفحات كل رواية.">
+<meta name="theme-color" content="#0d4836">
+<link rel="icon" href="../assets/logo.png">
+<link rel="apple-touch-icon" href="../assets/logo.png">
+<meta property="og:title" content="المصحف — أكاديمية المستنير">
+<meta property="og:description" content="صفحات المصحف كاملة بروايات حفص وشعبة وقالون وورش، بتقسيم صفحات كل رواية.">
+<meta property="og:image" content="https://almustanir-academy-cdd.pages.dev/assets/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://almustanir-academy-cdd.pages.dev/assets/og.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@400;600;700;800;900&family=Noto+Naskh+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<script>document.documentElement.className+=" js";</script>
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="canonical" href="https://almustanir-academy-cdd.pages.dev/quran/">
+<meta property="og:url" content="https://almustanir-academy-cdd.pages.dev/quran/">
+</head>
+<body class="inner">
+<a class="skip" href="#main">تخطَّ إلى المحتوى</a>
+<header class="site">
+  <div class="wrap bar">
+    <a class="brand" href="../">
+      <img src="../assets/logo.png" alt="شعار أكاديمية المستنير" width="44" height="44">
+      <span>أكاديمية المستنير<small>لتحفيظ القرآن الكريم والعلوم الشرعية</small></span>
+    </a>
+    <input type="checkbox" id="navt" class="navt" aria-hidden="true">
+    <label for="navt" class="burger" aria-label="فتح القائمة"><span></span><span></span><span></span></label>
+    <nav class="main" aria-label="التنقل الرئيسي"><a href="../">الرئيسية</a><a href="../mutoon/">المتون</a><a href="../books/">الكتب</a><a href="../quran/" aria-current="page">المصحف</a><a href="../durus/">الدروس</a><a href="../board/">السبورة</a><a href="../videos/">الحلقات</a><a href="../games/">الألعاب</a><a href="../mawdoo3/">المقالات</a><a href="../links/">الروابط</a><a href="../about">عن الأكاديمية</a></nav>
+    <a class="btn gold small board-btn" href="https://sb.mostanir.workers.dev" target="_blank" rel="noopener noreferrer">السبورة</a>
+  </div>
+</header>
+<main id="main">
+<div class="phead"><div class="wrap">
+        <span class="kicker">نصوص المصحف برواياتها</span>
+        <h1>المصحف</h1>
+        <p class="lede">صفحات المصحف كاملة بأربع روايات: حفص وشعبة عن عاصم، وقالون وورش عن نافع. تقليب بالصفحة، وانتقال بالسورة والجزء، والصفحة بعرضها الكامل.</p>
+      </div></div>
+      <div class="wrap" style="padding:6px 0 40px">
+      <div id="qread">
+        <div class="qbar">
+          <div class="rtabs" role="group" aria-label="اختيار الرواية">
+            <button class="rpill on" type="button" data-r="hafs" aria-pressed="true">حفص عن عاصم</button>
+            <button class="rpill" type="button" data-r="shouba" aria-pressed="false">شعبة عن عاصم</button>
+            <button class="rpill" type="button" data-r="qaloon" aria-pressed="false">قالون عن نافع</button>
+            <button class="rpill" type="button" data-r="warsh" aria-pressed="false">ورش عن نافع</button>
+          </div>
+          <div class="qnav">
+            <select id="qsurah" aria-label="اختيار السورة"><option value="">جارٍ التحميل…</option></select>
+            <select id="qjuz" aria-label="اختيار الجزء"><option value="1">الجزء ١</option></select>
+            <label class="qjump">صفحة <input id="qpage" type="number" min="1" max="604" value="1" inputmode="numeric" aria-label="رقم الصفحة"></label>
+            <div class="qsize"><span class="lb">الحجم</span>
+              <button id="qzin" type="button" aria-label="تكبير الخط">+</button>
+              <button id="qzout" type="button" aria-label="تصغير الخط">−</button></div>
+          </div>
+        </div>
+        <div class="qsheet">
+          <div class="qhead" id="qhead"><span class="qsn">سورة الفاتحة</span><span class="qjz">الجزء ١</span></div>
+          <div class="qframe">
+            <div id="qbody" aria-busy="true"><span class="qload">جارٍ تحميل الصفحة…</span></div>
+            <div class="qfoot" id="qfoot"></div>
+          </div>
+          <div class="qnav qnav-b">
+            <button id="qprev" type="button">الصفحة السابقة</button>
+            <button id="qnext" type="button">الصفحة التالية</button>
+          </div>
+        </div>
+      </div>
+      </div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <img src="../assets/logo.png" alt="" width="52" height="52">
+        <div><strong>أكاديمية المستنير لتحفيظ القرآن الكريم والعلوم الشرعية</strong><small>حفظ كتاب الله ودراسة المتون العلمية على ترتيب واضح</small></div>
+      </div>
+      <div class="foot-links">
+        <a href="../mutoon/">المتون</a>
+        <a href="../books/">الكتب</a>
+        <a href="../quran/">المصحف</a>
+        <a href="../durus/">الدروس</a>
+        <a href="../videos/">الحلقات</a>
+        <a href="../mawdoo3/">المقالات</a>
+        <a href="../links/">كل الروابط</a>
+        <a href="../about">عن الأكاديمية</a>
+        <a href="../contact">تواصل</a>
+      </div>
+      <div class="foot-links foot-social"><a href="https://www.youtube.com/channel/UC_ZzPSMFvbhKIWw3K6EJrbA/" target="_blank" rel="noopener noreferrer">قناة الأكاديمية على يوتيوب</a><a href="https://t.me/almustanir1" target="_blank" rel="noopener noreferrer">قناة تليجرام</a><a href="https://t.me/AlMustaneerBot" target="_blank" rel="noopener noreferrer">بوت المستنير</a><a href="https://sb.mostanir.workers.dev" target="_blank" rel="noopener noreferrer">سبورة المستنير</a></div>
+    </div>
+    <div class="copy">جميع النصوص الشرعية في الموقع منسوبة إلى مصادرها. © أكاديمية المستنير</div>
+  </div>
+</footer>
+<script src="../assets/vendor/gsap.min.js"></script><script src="../assets/vendor/ScrollTrigger.min.js"></script><script src="../assets/vendor/lenis.min.js"></script><script src="../assets/motion.js"></script>
+
+<script>
+(function(){
+  var d=document.documentElement;
+  var rm=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)');
+  if(rm&&rm.matches) return;
+  var sel='.card,.mitem,.vcard,.acc,.shrow,.sect-head,.contact-ch,.steps>li,.about-fig,.hero-art';
+  var els=[].slice.call(document.querySelectorAll(sel));
+  if(!('IntersectionObserver' in window)) return;
+  els.forEach(function(el,i){
+    var p=el.parentElement, sibs=p?[].slice.call(p.children).filter(function(c){return c.matches(sel);}):[];
+    var k=sibs.indexOf(el); if(k<0)k=0;
+    el.style.transitionDelay=Math.min(k*45,180)+'ms';
+    el.classList.add('reveal');
+  });
+  var io=new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if(en.isIntersecting){ en.target.classList.add('in'); io.unobserve(en.target); }
+    });
+  },{rootMargin:'0px 0px -8% 0px',threshold:0.06});
+  els.forEach(function(el){ io.observe(el); });
+  // fade between pages
+  document.addEventListener('click',function(e){
+    if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey) return;
+    var a=e.target.closest?e.target.closest('a'):null;
+    if(!a) return;
+    var href=a.getAttribute('href')||'';
+    if(!href||href.charAt(0)==='#'||a.target||a.hasAttribute('download')) return;
+    if(a.host!==location.host) return;
+    if(/^(mailto:|tel:|https?:\/\/(?!almustanir-academy-cdd))/i.test(href)) return;
+    e.preventDefault();
+    d.classList.add('leaving');
+    setTimeout(function(){ location.href=a.href; },110);
+  });
+  window.addEventListener('pageshow',function(){ d.classList.remove('leaving'); });
+})();
+</script>
+
+<script src="../assets/quran.js" defer></script></body>
+</html>

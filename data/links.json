@@ -1,0 +1,37 @@
+[
+ {
+  "label": "قناة الأكاديمية على يوتيوب",
+  "url": "https://www.youtube.com/channel/UC_ZzPSMFvbhKIWw3K6EJrbA/",
+  "order": 1,
+  "note": "كل الحلقات والشورتس: «نبض الآية» و«كن مستنير».",
+  "footer": true
+ },
+ {
+  "label": "قناة تليجرام",
+  "url": "https://t.me/almustanir1",
+  "order": 2,
+  "note": "منشورات المتون والحلقات أولًا بأول.",
+  "footer": true
+ },
+ {
+  "label": "بوت المستنير",
+  "url": "https://t.me/AlMustaneerBot",
+  "order": 3,
+  "note": "البوت على تليجرام لمنشورات المتون ومراجعتها.",
+  "footer": true
+ },
+ {
+  "label": "سبورة المستنير",
+  "url": "https://sb.mostanir.workers.dev",
+  "order": 4,
+  "note": "السبورة التفاعلية المستخدمة في الحصص.",
+  "footer": true
+ },
+ {
+  "label": "الموقع الرسمي",
+  "url": "https://almustanir-academy-cdd.pages.dev",
+  "order": 5,
+  "note": "صفحة الأكاديمية على الإنترنت.",
+  "footer": false
+ }
+]

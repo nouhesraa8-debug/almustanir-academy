@@ -1,0 +1,655 @@
+# -*- coding: utf-8 -*-
+"""بناء موقع أكاديمية المستنير (ملفات ثابتة) — يُشغَّل من /workspace/mustanir-site."""
+import json, shutil, pathlib, sys, re
+sys.path.insert(0, str(pathlib.Path(__file__).parent))
+from content import SITE, MATNS, CATALOG, ARTICLES, SHARH, LIB_NAME, HIDDEN_CATS
+import sections
+
+ROOT = pathlib.Path(__file__).parent
+PUB = ROOT / "public"
+BASE_URL = "https://almustanir-academy-cdd.pages.dev"
+DATA = ROOT / "data"
+
+def to_ar(n):
+    return str(n).translate(str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩"))
+
+def esc(s):
+    return (s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;"))
+
+
+def rosette(cls="rosette", size=""):
+    petals = "".join(f'<use href="#pt" transform="rotate({a} 100 100)"/>' for a in range(0,360,22))
+    return (f'<svg class="{cls}" viewBox="0 0 200 200" aria-hidden="true" {size}>'
+            f'<defs><path id="pt" d="M100 100 C 90 78 90 60 100 44 C 110 60 110 78 100 100 Z"/></defs>'
+            f'<g fill="none" stroke="currentColor" stroke-width="1.4" opacity=".85">{petals}'
+            f'<circle cx="100" cy="100" r="18"/><circle cx="100" cy="100" r="7"/>'
+            f'<circle cx="100" cy="100" r="62" stroke-dasharray="2 5"/></g></svg>')
+
+def divider():
+    return ('<div class="wrap"><svg class="orn" width="180" height="18" viewBox="0 0 180 18" aria-hidden="true">'
+            '<g stroke="currentColor" stroke-width="1.2" fill="none">'
+            '<path d="M0 9 H64 M116 9 H180"/><path d="M90 2 L97 9 L90 16 L83 9 Z"/>'
+            '<circle cx="72" cy="9" r="2.2"/><circle cx="108" cy="9" r="2.2"/></g></svg></div>')
+
+NAV = [("index.html", "الرئيسية"), ("mutoon/", "المتون"), ("books/", "الكتب"), ("quran/", "المصحف"), ("durus/", "الدروس"),
+       ("board/", "السبورة"), ("videos/", "الحلقات"),
+       ("games/", "الألعاب"), ("mawdoo3/", "المقالات"), ("links/", "الروابط"),
+       ("about", "عن الأكاديمية")]
+
+def page(title, body, active="", desc="", rel="", extra_head="", extra_js="", rich=False, bodycls=""):
+    BASE = BASE_URL
+    RICH_JS = ('<script src="%sassets/vendor/gsap.min.js"></script>'
+               '<script src="%sassets/vendor/ScrollTrigger.min.js"></script>'
+               '<script src="%sassets/vendor/lenis.min.js"></script>'
+               '<script src="%sassets/motion.js"></script>' % (rel, rel, rel, rel)) if rich else ""
+    cur = ' aria-current="page"'
+    nav = "".join(
+        '<a href="%s%s"%s>%s</a>' % (rel, h, cur if h.rstrip("/") == active.rstrip("/") else "", t)
+        for h, t in NAV)
+    return f"""<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title}</title>
+<meta name="description" content="{desc or SITE['tagline']}">
+<meta name="theme-color" content="#0d4836">
+<link rel="icon" href="{rel}assets/logo.png">
+<link rel="apple-touch-icon" href="{rel}assets/logo.png">
+<meta property="og:title" content="{title}">
+<meta property="og:description" content="{desc or SITE['tagline']}">
+<meta property="og:image" content="{BASE}/assets/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="{BASE}/assets/og.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@400;600;700;800;900&family=Noto+Naskh+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<script>document.documentElement.className+=" js";</script>
+<link rel="stylesheet" href="{rel}assets/site.css">
+{extra_head}</head>
+<body class="{bodycls}">
+<a class="skip" href="#main">تخطَّ إلى المحتوى</a>
+<header class="site">
+  <div class="wrap bar">
+    <a class="brand" href="{rel}">
+      <img src="{rel}assets/logo.png" alt="شعار أكاديمية المستنير" width="44" height="44">
+      <span>أكاديمية المستنير<small>لتحفيظ القرآن الكريم والعلوم الشرعية</small></span>
+    </a>
+    <input type="checkbox" id="navt" class="navt" aria-hidden="true">
+    <label for="navt" class="burger" aria-label="فتح القائمة"><span></span><span></span><span></span></label>
+    <nav class="main" aria-label="التنقل الرئيسي">{nav}</nav>
+    <a class="btn gold small board-btn" href="{SITE['board']}" target="_blank" rel="noopener">السبورة</a>
+  </div>
+</header>
+<main id="main">
+{body}
+</main>
+<footer class="site">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <img src="{rel}assets/logo.png" alt="" width="52" height="52">
+        <div><strong>{SITE['full']}</strong><small>{SITE['tagline']}</small></div>
+      </div>
+      <div class="foot-links">
+        <a href="{rel}mutoon/">المتون</a>
+        <a href="{rel}books/">الكتب</a>
+        <a href="{rel}quran/">المصحف</a>
+        <a href="{rel}durus/">الدروس</a>
+        <a href="{rel}videos/">الحلقات</a>
+        <a href="{rel}mawdoo3/">المقالات</a>
+        <a href="{rel}links/">كل الروابط</a>
+        <a href="{rel}about">عن الأكاديمية</a>
+        <a href="{rel}contact">تواصل</a>
+      </div>
+      <div class="foot-links foot-social">{sections.footer_links(esc)}</div>
+    </div>
+    <div class="copy">جميع النصوص الشرعية في الموقع منسوبة إلى مصادرها. © {SITE['name']}</div>
+  </div>
+</footer>
+{RICH_JS}
+{MOTION_JS}
+{extra_js}</body>
+</html>
+"""
+
+def _clean_hrefs(html):
+    def fix(m):
+        u = m.group(1)
+        if u.startswith(("http://", "https://", "mailto:", "#")):
+            return m.group(0)
+        if u.endswith("index.html"):
+            u = u[: -len("index.html")]
+        elif u.endswith(".html"):
+            u = u[: -len(".html")]
+        return 'href="%s"' % (u or "./")
+    return re.sub(r'href="([^"]+)"', fix, html)
+
+
+def write(path, html):
+    p = PUB / path
+    p.parent.mkdir(parents=True, exist_ok=True)
+    loc = path[:-len("index.html")] if path.endswith("index.html") else (path[:-len(".html")] if path.endswith(".html") else path)
+    url = f"{BASE_URL}/{loc}"
+    html = _clean_hrefs(html)
+    html = html.replace('rel="noopener"', 'rel="noopener noreferrer"')
+    if 'rel="canonical"' not in html and "</head>" in html:
+        html = html.replace("</head>",
+            f'<link rel="canonical" href="{url}">\n<meta property="og:url" content="{url}">\n</head>', 1)
+    p.write_text(html, encoding="utf-8")
+
+# ---------- المتون ----------
+def load_matns():
+    out = {}
+    for f in sorted(DATA.glob("*.json")):
+        d = json.loads(f.read_text(encoding="utf-8"))
+        if not isinstance(d, dict) or "title" not in d:
+            continue
+        slug = d.get("id") or f.stem
+        d.update(MATNS.get(slug, {}))
+        out[slug] = d
+    for slug, meta in MATNS.items():
+        if slug not in out:
+            out[slug] = {"id": slug, "title": dict((s, n) for _, items in CATALOG for s, n, a, av in items).get(slug, slug),
+                         "author": "", "bayts": [], "sections": [], "sources": [], **meta}
+    return out
+
+MATNS_DATA = load_matns()
+
+def pdf_manifest():
+    f = ROOT / "pdf_manifest.json"
+    return json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
+
+PDFS = pdf_manifest()
+
+def download_block(slug):
+    pdf = PDFS.get(slug)
+    if pdf:
+        meta = []
+        if pdf.get("pages"): meta.append(f'{to_ar(pdf["pages"])} صفحة')
+        meta.append(pdf.get("size", ""))
+        main = (f'<a href="../downloads/{pdf["file"]}" download>⬇ تحميل المتن PDF'
+                f'<span class="sz">{" · ".join(m for m in meta if m)}</span></a>')
+    else:
+        main = '<a class="dis" href="#" aria-disabled="true">⬇ تحميل المتن PDF<span class="sz">قريبًا</span></a>'
+    n = len(SHARH.get(slug, []))
+    sharh = (f'<a href="#sharh">📘 الشروح المتاحة</a>'
+             if n else '<a class="dis" href="#" aria-disabled="true">📘 تنزيل الشرح<span class="sz">قريبًا</span></a>')
+    return (f'<div class="dl">{main}{sharh}</div>'
+            '<p class="src" style="border:0;padding:0;margin:0 0 8px">'
+            'ملف المتن من إعداد الأكاديمية من نص المتن نفسه. ولا تُستضاف شروح عليها حقوق ناشر.</p>')
+
+def matn_cards(rel=""):
+    blocks = []
+    for cat, items in CATALOG:
+        if cat in HIDDEN_CATS:
+            continue  # قسم مخفي في الموقع فقط (السبورة تعرضه)
+        cells = []
+        for slug, name, author, _ in items:
+            has = bool(MATNS_DATA.get(slug, {}).get("bayts"))
+            if has:
+                cells.append(f'<a class="mitem" href="{rel}{slug}">'
+                             f'<span class="nm">{name} <span class="tag">متاح</span></span>'
+                             f'<span class="au">{author}</span></a>')
+            elif slug in MATNS_DATA:
+                cells.append(f'<a class="mitem" href="{rel}{slug}">'
+                             f'<span class="nm">{name} <span class="tag soon">قريبًا</span></span>'
+                             f'<span class="au">{author}</span></a>')
+            else:
+                cells.append(f'<div class="mitem soon"><span class="nm">{name} '
+                             f'<span class="tag soon">قريبًا</span></span><span class="au">{author}</span></div>')
+        blocks.append(f'<div class="cat"><h3>{cat}</h3><div class="mgrid">{"".join(cells)}</div></div>')
+    return "".join(blocks)
+
+def sharh_section(slug):
+    rows = SHARH.get(slug) or []
+    if not rows:
+        return ""
+    out = ['<div id="sharh" style="margin:26px 0 10px"><h2 style="font-size:20px;margin:0 0 4px">شروح المتن <span class="tag">' + to_ar(len(rows)) + ' شروح</span></h2>'
+           '<p class="sub" style="margin:0 0 12px">الملفات غير المستضافة عندنا تُفتح على صفحة المكتبة الأصلية في تاب جديد. '
+           'لا نستضيف شروحًا حديثة عليها حقوق ناشر.</p><div class="shlist">']
+    for r in rows:
+        out.append(f'<div class="shrow"><div><div class="shname">{esc(r["name"])}</div>'
+                   f'<div class="shmeta">{esc(r["author"])}{" · " + esc(r["edition"]) if r.get("edition") else ""}'
+                   f' · <span class="sz">{esc(r.get("size",""))}</span></div>'
+                   f'<div class="shsrc">الملف من {LIB_NAME}</div></div>'
+                   f'<a class="btn ghost small" href="{r["url"]}" target="_blank" rel="noopener">تحميل الشرح ↗</a></div>')
+    out.append('</div></div>')
+    return "".join(out)
+
+
+MATN_NAMES = dict((s, n) for _, items in CATALOG for s, n, a, av in items)
+
+
+def sharh_library():
+    blocks = []
+    for slug, rows in SHARH.items():
+        if not rows:
+            continue
+        cells = "".join(
+            f'<div class="shrow"><div><div class="shname">{esc(r["name"])}</div>'
+            f'<div class="shmeta">{esc(r["author"])}{" · " + esc(r["edition"]) if r.get("edition") else ""}'
+            f' · <span class="sz">{esc(r.get("size",""))}</span></div>'
+            f'<div class="shsrc">الملف من {LIB_NAME}</div></div>'
+            f'<a class="btn ghost small" href="{r["url"]}" target="_blank" rel="noopener">تحميل الشرح ↗</a></div>'
+            for r in rows)
+        blocks.append(f'<div class="cat"><h3>شروح {esc(MATN_NAMES.get(slug, slug))}</h3>'
+                      f'<div class="shlist">{cells}</div></div>')
+    return "".join(blocks)
+
+
+def books_body():
+    return (f'<div class="phead"><div class="wrap">'
+            f'<span class="kicker">المكتبة الكلاسيكية</span><h1>الكتب</h1>'
+            f'<p class="lede">متون التجويد والحديث والنحو والعقيدة والسيرة التي تُدرَّس في الأكاديمية، '
+            f'ومعها الشروح المتاحة لكل متن.</p></div></div>'
+            f'<div class="wrap" style="padding:34px 0 10px">{matn_cards()}{sharh_library()}'
+            f'<div class="note">المتون المعلَّمة بـ«قريبًا» لم يُضف نصها بعد، وتُضاف بنصوصها المعتمدة.</div>'
+            f'</div>')
+
+
+def about_block(d):
+    paras = "".join(f"<p>{p}</p>" for p in d.get("about", []))
+    src = ""  # المصادر محفوظة في البيانات للتوثيق الداخلي فقط، ولا تُعرض للزائر
+    return (f'<details class="about" open><summary>عن المتن والناظم</summary>'
+            f'<div class="about-body">{paras}{src}</div></details>')
+
+
+MOTION_JS = """
+<script>
+(function(){
+  var d=document.documentElement;
+  var rm=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)');
+  if(rm&&rm.matches) return;
+  var sel='.card,.mitem,.vcard,.acc,.shrow,.sect-head,.contact-ch,.steps>li,.about-fig,.hero-art';
+  var els=[].slice.call(document.querySelectorAll(sel));
+  if(!('IntersectionObserver' in window)) return;
+  els.forEach(function(el,i){
+    var p=el.parentElement, sibs=p?[].slice.call(p.children).filter(function(c){return c.matches(sel);}):[];
+    var k=sibs.indexOf(el); if(k<0)k=0;
+    el.style.transitionDelay=Math.min(k*45,180)+'ms';
+    el.classList.add('reveal');
+  });
+  var io=new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if(en.isIntersecting){ en.target.classList.add('in'); io.unobserve(en.target); }
+    });
+  },{rootMargin:'0px 0px -8% 0px',threshold:0.06});
+  els.forEach(function(el){ io.observe(el); });
+  // fade between pages
+  document.addEventListener('click',function(e){
+    if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey) return;
+    var a=e.target.closest?e.target.closest('a'):null;
+    if(!a) return;
+    var href=a.getAttribute('href')||'';
+    if(!href||href.charAt(0)==='#'||a.target||a.hasAttribute('download')) return;
+    if(a.host!==location.host) return;
+    if(/^(mailto:|tel:|https?:\/\/(?!almustanir-academy-cdd))/i.test(href)) return;
+    e.preventDefault();
+    d.classList.add('leaving');
+    setTimeout(function(){ location.href=a.href; },110);
+  });
+  window.addEventListener('pageshow',function(){ d.classList.remove('leaving'); });
+})();
+</script>
+"""
+
+SEARCH_JS = """
+<script>
+(function(){
+  var input=document.getElementById('q'); if(!input) return;
+  var count=document.getElementById('cnt');
+  function norm(s){
+    return (s||'').replace(/[\\u0610-\\u061A\\u064B-\\u065F\\u0670\\u06D6-\\u06ED\\u0640]/g,'')
+      .replace(/[\\u0623\\u0625\\u0622\\u0671]/g,'\\u0627').replace(/\\u0649/g,'\\u064A')
+      .replace(/\\u0629/g,'\\u0647').replace(/\\s+/g,' ').trim();
+  }
+  var bayts=[].slice.call(document.querySelectorAll('.bayt'));
+  var secs=[].slice.call(document.querySelectorAll('.sec-title'));
+  bayts.forEach(function(b){ b.dataset.n=norm(b.textContent); });
+  input.addEventListener('input',function(){
+    var q=norm(input.value); var shown=0;
+    bayts.forEach(function(b){
+      var ok=!q||b.dataset.n.indexOf(q)>-1;
+      b.classList.toggle('hide',!ok); if(ok) shown++;
+    });
+    secs.forEach(function(s){
+      var any=false,n=s.nextElementSibling;
+      while(n&&!n.classList.contains('sec-title')){
+        if(n.classList.contains('bayt')&&!n.classList.contains('hide')) any=true;
+        n=n.nextElementSibling;
+      }
+      s.style.display=(q&&!any)?'none':'';
+    });
+    if(count) count.textContent= q? (shown+' بيت') : '';
+  });
+})();
+</script>
+"""
+
+def matn_page(slug, d):
+    title = d.get("title") or slug
+    short = d.get("short") or title
+    bayts = d.get("bayts") or []
+    sections = d.get("sections") or []
+    meta = [f'<span class="chip">{d.get("author","")}</span>'] if d.get("author") else []
+    if d.get("field"): meta.append(f'<span class="chip">{d["field"]}</span>')
+    if bayts: meta.append(f'<span class="chip">{to_ar(len(bayts))} بيتًا</span>')
+    body = [f'<div class="wrap"><div class="crumbs"><a href="../mutoon/">المتون</a> ← {esc(short)}</div>',
+            f'<div class="matn-head"><h1>{esc(title)}</h1><div class="meta">{"".join(meta)}</div></div>',
+            about_block(d), download_block(slug), sharh_section(slug)]
+    if bayts:
+        body.append('<div class="searchbar"><div class="row"><input id="q" type="search" '
+                    'placeholder="ابحث في الأبيات (بدون تشكيل)…" aria-label="بحث في الأبيات">'
+                    '<span class="count" id="cnt"></span></div></div>')
+        by_n = {b["n"]: b for b in bayts}
+        for sec in sections:
+            body.append(f'<div class="sec-title">{esc(sec["title"])}</div>')
+            for n in range(sec["from"], sec["to"] + 1):
+                b = by_n.get(n)
+                if not b: continue
+                body.append(f'<div class="bayt"><div class="num">{to_ar(n)}</div><div class="txt">'
+                            f'<span class="hemi">{esc(b["a"])}</span>'
+                            f'<span class="hemi">{esc(b["b"])}</span></div></div>')
+    else:
+        body.append('<div class="note" style="margin-top:10px">نص المتن قيد الإضافة. '
+                    'النبذة أعلاه جاهزة، وسيُضاف النص مرقّمًا مع البحث فور اعتماده.</div>')
+    body.append('</div>')
+    write(f"mutoon/{slug}.html", page(f"{short} — {SITE['name']}", "".join(body),
+          active="mutoon/", desc=f"{title} — نبذة عن المتن والناظم، والأبيات مرقّمة.",
+          rel="../", extra_js=SEARCH_JS, rich=True))
+
+# ---------- المواضيع ----------
+def article_page(a):
+    body = [f'<div class="wrap prose"><div class="crumbs" style="margin-bottom:10px">'
+            f'<a href="../mawdoo3/">المواضيع</a> ← {esc(a["title"])}</div>',
+            f'<h1>{esc(a["title"])}</h1>']
+    for p in a.get("lead", []):
+        body.append(f"<p>{p}</p>")
+    if a.get("parts"):
+        d = MATNS_DATA[a["matn"]]
+        by_n = {b["n"]: b for b in d.get("bayts", [])}
+        for name, frm, to, note in a["parts"]:
+            body.append(f"<h2>{esc(name)}</h2><p>{note}</p>")
+            for n in range(frm, to + 1):
+                b = by_n.get(n)
+                if not b: continue
+                body.append(f'<div class="quote">{esc(b["a"])}<br>{esc(b["b"])}'
+                            f'<span class="ref">تحفة الأطفال — البيت {to_ar(n)}</span></div>')
+    for head, paras in a.get("prose", []):
+        body.append(f"<h2>{esc(head)}</h2>")
+        for p in paras:
+            body.append(f"<p>{p}</p>")
+    if a.get("matn"):
+        short = MATNS_DATA[a["matn"]].get("short") or MATNS_DATA[a["matn"]].get("title")
+        body.append(f'<p style="margin-top:26px"><a class="btn ghost" href="../mutoon/{a["matn"]}">'
+                    f'اقرأ المتن كاملًا: {esc(short)}</a></p>')
+    body.append('</div>')
+    write(f"mawdoo3/{a['slug']}.html", page(f"{a['title']} — {SITE['name']}", "".join(body),
+          active="mawdoo3/", desc=a["excerpt"], rel="../", rich=True))
+
+def main():
+    if PUB.exists():
+        for p in PUB.iterdir():
+            if p.name not in ("assets", "downloads"):
+                shutil.rmtree(p) if p.is_dir() else p.unlink()
+    (PUB / "assets").mkdir(parents=True, exist_ok=True)
+    for f in ("logo.png", "brand.jpg", "about-card.png", "og.jpg"):
+        shutil.copy(DATA / f, PUB / "assets" / f)
+
+    # الرئيسية
+    hero = f"""<div class="hhero">
+      <div class="hglow"></div>
+      <div class="wrap hgrid2">
+        <div class="hero-copy">
+          <span class="kicker">متون · دروس · سبورة · حلقات</span>
+          <h1>{SITE['full']}</h1>
+          <p class="lede">منصة تعليمية تجمع حفظ كتاب الله إلى دراسة المتون العلمية، على ترتيب يبدأ من أول متن وينتهي بإتمامه. تُعرض المتون بنصوصها المرقّمة، ومع كل متن نبذة عن ناظمه وشروحه المعتمدة، ليعرف الطالب ما يقرأ ولماذا يقرأه. ومع الحفظ دروس ودورات مختصرة تشرح المسائل قبل حفظها، وسبورة تفاعلية للحصص المباشرة، وحلقات مرئية تُنشر على قناة الأكاديمية.</p>
+          <div class="hero-actions">
+            <a class="btn gold" href="mutoon/">تصفّح المتون</a>
+            <a class="btn ghost" href="durus/">الدروس والدورات</a>
+          </div>
+        </div>
+        <div class="hero-emblem">
+          {rosette()}
+          <span class="logo-badge"><img src="assets/logo.png" alt="شعار أكاديمية المستنير لتحفيظ القرآن الكريم" width="256" height="256"><i class="shine" aria-hidden="true"></i></span>
+        </div>
+      </div>
+      <div class="hscroll">اسحب للأسفل <span></span></div>
+    </div>"""
+    cards = f"""<section class="block"><div class="wrap">
+      <div class="sect-head">{rosette("rosette-sm")}<h2>أقسام الموقع</h2></div>
+      <p class="sub">كل ما تقدمه الأكاديمية في مكان واحد.</p>
+      <div class="cards">
+        <a class="card" href="mutoon/"><h3>المتون العلمية</h3>
+          <p>متون التجويد والحديث والنحو والعقيدة، بنصوصها مرقّمة، مع نبذة عن كل متن وناظمه وشروحه.</p>
+          <span class="more">افتح المكتبة ←</span></a>
+        <a class="card" href="durus/"><h3>الدروس والدورات</h3>
+          <p>دورة المستنير في علم التجويد: عشرة دروس، من مقدمة العلم إلى دليل المعلمة.</p>
+          <span class="more">الدروس ←</span></a>
+        <a class="card" href="board/"><h3>سبورة المستنير</h3>
+          <p>سبورة الحصص التفاعلية: عرض المتون، والشرح بالقلم والتمييز، ومشاركة الحصة.</p>
+          <span class="more">السبورة ←</span></a>
+        <a class="card" href="videos/"><h3>الحلقات</h3>
+          <p>سلاسل الأكاديمية المرئية، ومنها «نبض الآية»، وقناة تليجرام.</p>
+          <span class="more">الحلقات ←</span></a>
+        <a class="card" href="games/"><h3>الاختبارات والألعاب</h3>
+          <p>لعبة مخارج الحروف، وألعاب قصيرة تُثبّت ما في المتون.</p>
+          <span class="more">العب ←</span></a>
+        <a class="card" href="mawdoo3/"><h3>المقالات والمواضيع</h3>
+          <p>دروس مبنية على نصوص المتون، ومقالات في طريقة الطلب والحفظ.</p>
+          <span class="more">اقرأ ←</span></a>
+        <a class="card" href="links/"><h3>روابط الأكاديمية</h3>
+          <p>السبورة، وقناة تليجرام، والبوت — كلها في صفحة واحدة.</p>
+          <span class="more">الروابط ←</span></a>
+      </div>
+    </div></section>"""
+    feat = f"""<section class="block"><div class="wrap">
+      <div class="sect-head">{rosette("rosette-sm")}<h2>من المكتبة</h2></div>
+      <p class="sub">أول متن مكتمل في الموقع، وفيه واحد وستون بيتًا في تجويد القرآن.</p>
+      <div class="cards">
+        <a class="card" href="mutoon/tuhfat-al-atfal"><h3>تحفة الأطفال</h3>
+          <p>منظومة الجمزوري في تجويد القرآن: النون الساكنة والتنوين، والميم الساكنة، ولام التعريف، والمتماثلين والمتقاربين، والمدود.</p>
+          <span class="more">اقرأ المتن ←</span></a>
+        <a class="card" href="mawdoo3/nun-sakinah-wa-tanween.html"><h3>درس: أحكام النون الساكنة والتنوين</h3>
+          <p>الأحكام الأربعة وحروف كل حكم كما نظمها الجمزوري في أحد عشر بيتًا.</p>
+          <span class="more">اقرأ الدرس ←</span></a>
+      </div>
+    </div></section>"""
+    overcards = f"""<div class="wrap overcards">
+      <a class="card" href="mutoon/"><h3>المتون العلمية</h3><p>متون التجويد والحديث والنحو والعقيدة، بنصوصها مرقّمة، مع نبذة عن كل متن وناظمه وشروحه.</p><span class="more">افتح المكتبة ←</span></a>
+      <a class="card" href="durus/"><h3>الدروس والدورات</h3><p>دورة المستنير في علم التجويد: عشرة دروس، من مقدمة العلم إلى دليل المعلمة.</p><span class="more">الدروس ←</span></a>
+      <a class="card" href="board/"><h3>سبورة المستنير</h3><p>سبورة الحصص التفاعلية: عرض المتون، والشرح بالقلم والتمييز، ومشاركة الحصة.</p><span class="more">السبورة ←</span></a>
+    </div>"""
+    darkband = f"""<section class="darkband"><div class="wrap dgrid">
+      <div><h2>من المكتبة: تحفة الأطفال</h2>
+        <p>منظومة الجمزوري في تجويد القرآن: النون الساكنة والتنوين، والميم الساكنة، ولام التعريف، والمتماثلين والمتقاربين، والمدود — بنصّها المرقّم ونبذة عن الناظم.</p>
+        <div class="dstats"><div><b data-count="61">٠</b><span>بيتًا مرقّمة</span></div><div><b data-count="3">٠</b><span>متون تجويد</span></div><div><b data-count="10">٠</b><span>دروس</span></div></div>
+        <p style="margin-top:22px"><a class="btn gold" href="mutoon/tuhfat-al-atfal">اقرأ المتن</a></p>
+      </div>
+      <img src="assets/about-card.png" alt="أكاديمية المستنير لتحفيظ القرآن الكريم">
+    </div></section>"""
+    pinsec = f"""<section class="pinsec"><div class="pinwrap">
+      <div class="pinsticky">
+        <div class="pinhead"><span class="kicker">كيف تدرس على المستنير</span><h2>ثلاث خطوات، من أول متن إلى إتمامه</h2></div>
+        <div class="pinpanels">
+          <article class="pinpanel on" data-i="0"><span class="pnum">١</span><h3>المتون العلمية</h3>
+            <p>متون التجويد والحديث والنحو والعقيدة، بنصوصها مرقّمة، مع نبذة عن كل متن وناظمه وشروحه.</p>
+            <a class="btn ghost" href="mutoon/">افتح المكتبة</a></article>
+          <article class="pinpanel" data-i="1"><span class="pnum">٢</span><h3>الدروس والدورات</h3>
+            <p>دورة المستنير في علم التجويد: عشرة دروس، من مقدمة العلم إلى دليل المعلمة.</p>
+            <a class="btn ghost" href="durus/">الدروس</a></article>
+          <article class="pinpanel" data-i="2"><span class="pnum">٣</span><h3>سبورة المستنير</h3>
+            <p>سبورة الحصص التفاعلية: عرض المتون، والشرح بالقلم والتمييز، ومشاركة الحصة.</p>
+            <a class="btn ghost" href="board/">السبورة</a></article>
+        </div>
+      </div>
+    </div></section>"""
+    write("index.html", page(f"{SITE['full']}", hero + overcards + divider() + cards + pinsec + darkband + divider() + feat, active="index.html", rich=True, bodycls="home"))
+
+    # صفحة المتون
+    mb = f"""<div class="phead"><div class="wrap">
+        <span class="kicker">مكتبة المتون</span>
+        <h1>المتون العلمية</h1>
+        <p class="lede">مكتبة المتون مرتّبة على الفنون. كل متن متاح له صفحة فيها نبذة عن المتن والناظم، وأبياته مرقّمة على أبوابه، وبحث في الأبيات.</p>
+      </div></div>
+      <div class="wrap" style="padding:34px 0 10px">
+      {matn_cards()}
+      <div class="note">المتون المعلَّمة بـ«قريبًا» لم يُضف نصها بعد. تُضاف بنصوصها المعتمدة، ولا يُعرض نص ناقص.</div>
+    </div>"""
+    write("mutoon/index.html", page(f"المتون العلمية — {SITE['name']}", mb, active="mutoon/",
+          desc="مكتبة المتون العلمية: التجويد والحديث والنحو والعقيدة، بنصوصها المرقّمة.", rel="../", rich=True, bodycls="inner"))
+
+    for slug, d in MATNS_DATA.items():
+        matn_page(slug, d)
+
+    # صفحة المصحف: عرض بصفحات المصحف، كل رواية بتقسيمها
+    qb = """<div class="phead"><div class="wrap">
+        <span class="kicker">نصوص المصحف برواياتها</span>
+        <h1>المصحف</h1>
+        <p class="lede">صفحات المصحف كاملة بأربع روايات: حفص وشعبة عن عاصم، وقالون وورش عن نافع. تقليب بالصفحة، وانتقال بالسورة والجزء، والصفحة بعرضها الكامل.</p>
+      </div></div>
+      <div class="wrap" style="padding:6px 0 40px">
+      <div id="qread">
+        <div class="qbar">
+          <div class="rtabs" role="group" aria-label="اختيار الرواية">
+            <button class="rpill on" type="button" data-r="hafs" aria-pressed="true">حفص عن عاصم</button>
+            <button class="rpill" type="button" data-r="shouba" aria-pressed="false">شعبة عن عاصم</button>
+            <button class="rpill" type="button" data-r="qaloon" aria-pressed="false">قالون عن نافع</button>
+            <button class="rpill" type="button" data-r="warsh" aria-pressed="false">ورش عن نافع</button>
+          </div>
+          <div class="qnav">
+            <select id="qsurah" aria-label="اختيار السورة"><option value="">جارٍ التحميل…</option></select>
+            <select id="qjuz" aria-label="اختيار الجزء"><option value="1">الجزء ١</option></select>
+            <label class="qjump">صفحة <input id="qpage" type="number" min="1" max="604" value="1" inputmode="numeric" aria-label="رقم الصفحة"></label>
+            <div class="qsize"><span class="lb">الحجم</span>
+              <button id="qzin" type="button" aria-label="تكبير الخط">+</button>
+              <button id="qzout" type="button" aria-label="تصغير الخط">−</button></div>
+          </div>
+        </div>
+        <div class="qsheet">
+          <div class="qhead" id="qhead"><span class="qsn">سورة الفاتحة</span><span class="qjz">الجزء ١</span></div>
+          <div class="qframe">
+            <div id="qbody" aria-busy="true"><span class="qload">جارٍ تحميل الصفحة…</span></div>
+            <div class="qfoot" id="qfoot"></div>
+          </div>
+          <div class="qnav qnav-b">
+            <button id="qprev" type="button">الصفحة السابقة</button>
+            <button id="qnext" type="button">الصفحة التالية</button>
+          </div>
+        </div>
+      </div>
+      </div>"""
+    write("quran/index.html", page(f"المصحف — {SITE['name']}", qb, active="quran/",
+          desc="صفحات المصحف كاملة بروايات حفص وشعبة وقالون وورش، بتقسيم صفحات كل رواية.",
+          rel="../", rich=True, bodycls="inner",
+          extra_js='<script src="../assets/quran.js" defer></script>'))
+
+    # المواضيع
+    items = "".join(
+        f'<a class="card" href="{a["slug"]}.html"><h3>{a["title"]}</h3><p>{a["excerpt"]}</p>'
+        f'<span class="more">اقرأ ←</span></a>' for a in ARTICLES)
+    write("mawdoo3/index.html", page(f"المواضيع والدروس — {SITE['name']}",
+          f'<div class="wrap" style="padding:26px 0 10px"><h1>المواضيع والدروس</h1>'
+          f'<p class="lede">دروس مبنية على نصوص المتون، ومقالات في طريقة الطلب والحفظ.</p>'
+          f'<div class="cards">{items}</div></div>', active="mawdoo3/",
+          desc="دروس ومقالات في التجويد وطريقة حفظ المتون.", rel="../", rich=True))
+    for a in ARTICLES:
+        article_page(a)
+
+    # الأقسام الجديدة
+    pages = [
+        ("durus/index.html", "الدروس والدورات", sections.lessons_page(esc, to_ar), "دروس",
+         "دورة المستنير في علم التجويد: عشرة دروس كاملة."),
+        ("board/index.html", "سبورة المستنير", sections.board_page(esc, SITE), "السبورة",
+         "سبورة المستنير التفاعلية: عرض المتون والشرح المباشر."),
+        ("videos/index.html", "الحلقات والفيديوهات", sections.videos_page(esc, to_ar), "الحلقات",
+         "حلقات الأكاديمية ومنها سلسلة نبض الآية."),
+        ("games/index.html", "الاختبارات والألعاب", sections.games_page(esc), "الألعاب",
+         "ألعاب تعليمية في التجويد ومخارج الحروف."),
+        ("books/index.html", "الكتب", books_body(), "الكتب",
+         "المتون الكلاسيكية التي تُدرَّس في الأكاديمية، ومعها الشروح المتاحة لكل متن."),
+        ("links/index.html", "روابط الأكاديمية", sections.links_page(esc, SITE), "الروابط",
+         "كل روابط أكاديمية المستنير الرسمية."),
+    ]
+    for path, title, body, nav_key, desc in pages:
+        key = [h for h, t in NAV if t == nav_key]
+        write(path, page(f"{title} — {SITE['name']}", body, active=key[0] if key else "", desc=desc, rel="../", rich=True))
+
+    # عن الأكاديمية
+    ab = json.loads((DATA / "about.json").read_text(encoding="utf-8"))
+    goals = "".join(f'<li><strong>{esc(t)}:</strong> {esc(x)}</li>' for t, x in ab["goals"])
+    about = f"""<div class="wrap" style="padding:var(--s4) 0 var(--s1)">
+      <h1>عن الأكاديمية</h1>
+      <p class="lede">{esc(ab["definition"])}</p>
+      <div class="prose">
+        <h2>{esc(ab["mission_title"])}</h2>
+        <p>{esc(ab["mission_lead"])}</p>
+      </div>
+      <details class="acc" name="about" open>
+        <summary><span>{esc(ab["goals_lead"])}</span></summary>
+        <div class="acc-body"><div><ol class="goals">{goals}</ol></div></div>
+      </details>
+      <figure class="about-fig"><img src="assets/about-card.png" alt="أكاديمية المستنير لتحفيظ القرآن الكريم" width="700" height="700" loading="lazy"></figure>
+      <details class="acc" name="about">
+        <summary><span>مكتبة المتون في الموقع</span></summary>
+        <div class="acc-body"><div class="mutoon-note">
+          <p>{esc(ab["mutoon_line"])}</p>
+          <a class="btn gold" href="mutoon/">تصفّح المتون</a>
+        </div></div>
+      </details>
+    </div>"""
+    write("about.html", page(f"عن الأكاديمية — {SITE['name']}", about, active="about.html",
+          desc="تعريف بأكاديمية المستنير ورؤيتها ورسالتها ومنهجها في المحتوى.", rich=True))
+    contact = f"""<div class="wrap prose"><h1>تواصل</h1>
+      <p>للتواصل مع الأكاديمية: قناة تليجرام هي القناة الرسمية للمنشورات والاستفسارات، وحساب واتساب الأكاديمية قيد التجهيز وسيُعلن رقمه هنا.</p>
+      <div class="contact-ch">
+        <a class="cch" href="https://t.me/almustanir1" target="_blank" rel="noopener noreferrer">
+          <strong>تليجرام</strong><span>قناة أكاديمية المستنير</span><em>t.me/almustanir1</em></a>
+        <div class="cch soon"><strong>واتساب</strong><span>رقم الأكاديمية يُضاف هنا أول ما يُعتمد</span><em>قريبًا</em></div>
+      </div>
+      <p style="margin-top:22px"><a class="btn gold" href="{SITE['board']}" target="_blank" rel="noopener">افتح سبورة المستنير</a></p>
+    </div>"""
+    write("contact.html", page(f"تواصل — {SITE['name']}", contact, active="contact",
+          desc="قنوات التواصل الرسمية لأكاديمية المستنير.", rich=True))
+
+
+    # sitemap / robots / 404
+    BASE = BASE_URL
+    urls = sorted(str(q.relative_to(PUB)) for q in PUB.rglob("*.html"))
+    sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+    for u in urls:
+        if u == "404.html":
+            continue
+        loc = u[:-len("index.html")] if u.endswith("index.html") else u
+        sm.append(f"  <url><loc>{BASE}/{loc}</loc></url>")
+    sm.append("</urlset>")
+    (PUB / "sitemap.xml").write_text("\n".join(sm) + "\n", encoding="utf-8")
+    (PUB / "_headers").write_text("""/*
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: geolocation=(), microphone=(), camera=(), payment=()
+  Cross-Origin-Opener-Policy: same-origin
+  Content-Security-Policy: default-src 'self'; img-src 'self' data: https://i.ytimg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; script-src 'self' 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'none'; object-src 'none'
+
+/downloads/*
+  Content-Disposition: inline
+  X-Content-Type-Options: nosniff
+""", encoding="utf-8")
+    (PUB / "_redirects").write_text("/ktb /books 301\n/ktb/ /books 301\n", encoding="utf-8")
+    (PUB / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {BASE}/sitemap.xml\n", encoding="utf-8")
+    write("404.html", page("الصفحة غير موجودة — " + SITE["name"],
+        """<div class="wrap" style="padding:60px 0;text-align:center">
+        <h1>الصفحة غير موجودة</h1>
+        <p class="lede">الرابط الذي طلبته غير متاح. يمكنك العودة إلى الرئيسية أو إلى مكتبة المتون.</p>
+        <p style="margin-top:20px"><a class="btn gold" href="/">الرئيسية</a>
+        <a class="btn" href="/mutoon/" style="margin-inline-start:8px">المتون</a></p></div>""",
+        desc="الصفحة غير موجودة في موقع أكاديمية المستنير.", rich=True))
+
+    print("pages:", sorted(str(p.relative_to(PUB)) for p in PUB.rglob("*.html")))
+
+if __name__ == "__main__":
+    main()
