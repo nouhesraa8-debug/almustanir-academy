@@ -466,10 +466,11 @@ def matn_page(slug, d):
     items = d.get("items") or []
     meta = [f'<span class="chip">{d.get("author","")}</span>'] if d.get("author") else []
     if d.get("field"): meta.append(f'<span class="chip">{d["field"]}</span>')
-    if bayts: meta.append(f'<span class="chip">{to_ar(len(bayts))} بيتًا</span>')
-    elif items:
-        unit = "حديثًا" if d.get("format") == "hadith" else "نصًّا"
-        meta.append(f'<span class="chip">{to_ar(len(items))} {unit}</span>')
+    UNIT_WORD = {"بيت": "بيتًا", "حديث": "حديثًا", "باب": "بابًا", "فقرة": "فقرة"}
+    n_units = d.get("item_count") or len(bayts or items)
+    if n_units:
+        u = d.get("unit") or ("بيت" if bayts else ("حديث" if d.get("format") == "hadith" else "نص"))
+        meta.append(f'<span class="chip">{to_ar(n_units)} {UNIT_WORD.get(u, u)}</span>')
     body = [f'<div class="wrap"><div class="crumbs"><a href="../mutoon/">المتون</a> ← {esc(short)}</div>',
             f'<div class="matn-head"><h1>{esc(title)}</h1><div class="meta">{"".join(meta)}</div></div>'
             + ((f'<p style="margin:10px 0 0"><a class="btn ghost small" href="{slug}-pages">'
