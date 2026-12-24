@@ -163,6 +163,10 @@ def load_matns():
 
 MATNS_DATA = load_matns()
 
+# متون تُعرض كصفحات مصورة (data/matn-pages.json + الصور في data/matn-pages/<dir>/)
+PAGES_FILE = DATA / "matn-pages.json"
+PAGES = json.loads(PAGES_FILE.read_text(encoding="utf-8")) if PAGES_FILE.exists() else {}
+
 # أسماء عرض يحددها صاحب المكتبة (لا تغيير في النص نفسه)
 DISPLAY_NAMES = {"lamiyyat-ibn-taymiyyah": "اللامية المنسوبة إلى ابن تيمية"}
 for _slug, _nm in DISPLAY_NAMES.items():
@@ -196,19 +200,32 @@ def download_block(slug):
             'ملف المتن من إعداد الأكاديمية من نص المتن نفسه. ولا تُستضاف شروح عليها حقوق ناشر.</p>')
 
 def matn_cards(rel=""):
+    # قائمة المكتبة = متون الملف + المتون المصورة اللي مش في الملف
+    items = list(MUTOON)
+    have = {m["slug"] for m in MUTOON}
+    for slug, cfg in PAGES.items():
+        if slug in have:
+            continue
+        items.append({"slug": slug, "short": cfg.get("short") or cfg["title"],
+                      "title": cfg["title"], "author": cfg.get("author", ""),
+                      "category": cfg.get("category") or "متون", "status": "pages"})
     cats = []
-    for m in MUTOON:
+    for m in items:
         c = m.get("category") or "متون"
         if c not in cats:
             cats.append(c)
     blocks = []
     for cat in cats:
         cells = []
-        for m in [x for x in MUTOON if (x.get("category") or "متون") == cat]:
+        for m in [x for x in items if (x.get("category") or "متون") == cat]:
             src = MATNS_DATA.get(m["slug"], m)
             name = esc(src.get("short") or src.get("title") or m["slug"])
             author = esc(m.get("author") or "")
-            if m.get("status") == "ready" and (m.get("bayts") or m.get("items")):
+            if m["slug"] in PAGES:
+                cells.append(f'<a class="mitem" href="{rel}{m["slug"]}">'
+                             f'<span class="nm">{name} <span class="tag">صفحات</span></span>'
+                             f'<span class="au">{author}</span></a>')
+            elif m.get("status") == "ready" and (m.get("bayts") or m.get("items")):
                 cells.append(f'<a class="mitem" href="{rel}{m["slug"]}">'
                              f'<span class="nm">{name} <span class="tag">متاح</span></span>'
                              f'<span class="au">{author}</span></a>')
@@ -299,6 +316,57 @@ def sharh_section(slug):
         out.append(sharh_row(r, rel="../books/"))
     out.append('</div></div>')
     return "".join(out)
+
+
+PAGER_JS = """
+<script>
+(function(){
+  var figs=[].slice.call(document.querySelectorAll('.pg'));
+  var lbl=document.getElementById('pc');
+  if(!figs.length||!lbl) return;
+  function ar(n){return String(n).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d];});}
+  var i=0;
+  function upd(){lbl.textContent=ar(i+1)+' / '+ar(figs.length);}
+  function go(n){
+    i=Math.max(0,Math.min(figs.length-1,n));
+    figs[i].scrollIntoView({behavior:'smooth',block:'start'});
+    upd();
+  }
+  document.getElementById('pv').addEventListener('click',function(){go(i-1);});
+  document.getElementById('nx').addEventListener('click',function(){go(i+1);});
+  window.addEventListener('scroll',function(){
+    var best=0,bd=1e9;
+    for(var k=0;k<figs.length;k++){
+      var d=Math.abs(figs[k].getBoundingClientRect().top-70);
+      if(d<bd){bd=d;best=k;}
+    }
+    if(best!==i){i=best;upd();}
+  },{passive:true});
+  upd();
+})();
+</script>
+"""
+
+
+def pages_viewer(slug, cfg):
+    imgs = []
+    for n in range(1, cfg["count"] + 1):
+        src = f'../../matn-pages/{cfg["dir"]}/' + (cfg["pattern"] % n)
+        imgs.append(f'<figure class="pg"><img loading="lazy" decoding="async" src="{src}" '
+                    f'alt="صفحة {to_ar(n)} من {esc(cfg["short"])}"><figcaption>{to_ar(n)}</figcaption></figure>')
+    body = (f'<div class="phead"><div class="wrap">'
+            f'<span class="kicker">متن مصور</span><h1>{esc(cfg["title"])}</h1>'
+            f'<p class="lede">{esc(cfg.get("note",""))}</p></div></div>'
+            f'<div class="wrap" style="padding:20px 0 var(--s5)">'
+            f'<div class="crumbs" style="margin-bottom:10px"><a href="../mutoon/">المتون</a> ← {esc(cfg["short"])}</div>'
+            f'<div class="pgbar"><button class="btn ghost small" id="pv" type="button">السابق</button>'
+            f'<span id="pc" class="pgcount"></span>'
+            f'<button class="btn ghost small" id="nx" type="button">التالي</button></div>'
+            f'<div class="pgview">{"".join(imgs)}</div></div>')
+    write(f'mutoon/{slug}.html',
+          page(f'{cfg["short"]} — {SITE["name"]}', body, active="mutoon/",
+               desc=f'{cfg["title"]} — {cfg["count"]} صفحة مصورة تُقرأ صفحة صفحة.',
+               rel="../", extra_js=PAGER_JS, rich=True, bodycls="inner"))
 
 
 def about_block(d):
@@ -580,6 +648,20 @@ def main():
 
     for m in MUTOON_READY:
         matn_page(m["slug"], MATNS_DATA[m["slug"]])
+
+    # المتون المصورة: ننسخ الصفحات ونولّد عارض لكل متن
+    if PAGES:
+        src_pages = DATA / "matn-pages"
+        dst_pages = PUB / "matn-pages"
+        if dst_pages.exists():
+            shutil.rmtree(dst_pages)
+        dst_pages.mkdir(parents=True, exist_ok=True)
+        for slug, cfg in PAGES.items():
+            src_dir = src_pages / cfg["dir"]
+            if not src_dir.exists():
+                continue
+            shutil.copytree(src_dir, dst_pages / cfg["dir"])
+            pages_viewer(slug, cfg)
 
     # صفحة المصحف: عرض بصفحات المصحف، كل رواية بتقسيمها
     qb = """<div class="phead"><div class="wrap">
