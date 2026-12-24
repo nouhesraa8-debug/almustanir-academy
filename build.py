@@ -162,6 +162,13 @@ def load_matns():
 
 
 MATNS_DATA = load_matns()
+
+# أسماء عرض يحددها صاحب المكتبة (لا تغيير في النص نفسه)
+DISPLAY_NAMES = {"lamiyyat-ibn-taymiyyah": "اللامية المنسوبة إلى ابن تيمية"}
+for _slug, _nm in DISPLAY_NAMES.items():
+    if _slug in MATNS_DATA:
+        MATNS_DATA[_slug]["short"] = _nm
+        MATNS_DATA[_slug]["title"] = _nm
 MUTOON_READY = [m for m in MUTOON if m.get("status") == "ready" and (m.get("bayts") or m.get("items"))]
 MUTOON_SOON = [m for m in MUTOON if m not in MUTOON_READY]
 
@@ -198,7 +205,8 @@ def matn_cards(rel=""):
     for cat in cats:
         cells = []
         for m in [x for x in MUTOON if (x.get("category") or "متون") == cat]:
-            name = esc(m.get("short") or m.get("title") or m["slug"])
+            src = MATNS_DATA.get(m["slug"], m)
+            name = esc(src.get("short") or src.get("title") or m["slug"])
             author = esc(m.get("author") or "")
             if m.get("status") == "ready" and (m.get("bayts") or m.get("items")):
                 cells.append(f'<a class="mitem" href="{rel}{m["slug"]}">'
@@ -393,8 +401,11 @@ def matn_page(slug, d):
                     f'placeholder="{ph}" aria-label="بحث في النص">'
                     '<span class="count" id="cnt"></span></div></div>')
         by_n = {x["n"]: x for x in (bayts or items)}
-        for sec in sections:
-            body.append(f'<div class="sec-title">{esc(sec["title"])}</div>')
+        # متون من غير أبواب: تُعرض كلها في قائمة واحدة
+        secs = sections or ([{"title": "", "from": min(by_n), "to": max(by_n)}] if by_n else [])
+        for sec in secs:
+            if sec.get("title"):
+                body.append(f'<div class="sec-title">{esc(sec["title"])}</div>')
             for n in range(sec["from"], sec["to"] + 1):
                 b = by_n.get(n)
                 if not b: continue
