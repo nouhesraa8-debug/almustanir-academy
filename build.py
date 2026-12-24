@@ -302,6 +302,8 @@ def sharh_section(slug):
 
 
 def about_block(d):
+    if not d.get("about"):
+        return ""  # مفيش نبذة مسجلة: ما نعرضش صندوق فاضي
     paras = "".join(f"<p>{p}</p>" for p in d.get("about", []))
     src = ""  # المصادر محفوظة في البيانات للتوثيق الداخلي فقط، ولا تُعرض للزائر
     return (f'<details class="about" open><summary>عن المتن والناظم</summary>'
