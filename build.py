@@ -141,22 +141,27 @@ def write(path, html):
     p.write_text(html, encoding="utf-8")
 
 # ---------- المتون ----------
+# مصدر الحقيقة الوحيد للمتون: data/mutoon.json كما ورد من الأكاديمية.
+# النصوص تُعرض حرفية كما في الملف، بلا أي تعديل. status: ready = يُنشر، soon = «قريبًا».
+MUTOON_FILE = DATA / "mutoon.json"
+MUTOON = json.loads(MUTOON_FILE.read_text(encoding="utf-8"))["mutoon"]
+
+
 def load_matns():
     out = {}
-    for f in sorted(DATA.glob("*.json")):
-        d = json.loads(f.read_text(encoding="utf-8"))
-        if not isinstance(d, dict) or "title" not in d:
-            continue
-        slug = d.get("id") or f.stem
-        d.update(MATNS.get(slug, {}))
-        out[slug] = d
-    for slug, meta in MATNS.items():
-        if slug not in out:
-            out[slug] = {"id": slug, "title": dict((s, n) for _, items in CATALOG for s, n, a, av in items).get(slug, slug),
-                         "author": "", "bayts": [], "sections": [], "sources": [], **meta}
+    for m in MUTOON:
+        d = dict(m)
+        meta = MATNS.get(m["slug"], {})
+        if meta.get("about"):
+            d["about"] = meta["about"]
+        d["field"] = m.get("category") or meta.get("field") or ""
+        out[m["slug"]] = d
     return out
 
+
 MATNS_DATA = load_matns()
+MUTOON_READY = [m for m in MUTOON if m.get("status") == "ready" and m.get("bayts")]
+MUTOON_SOON = [m for m in MUTOON if m not in MUTOON_READY]
 
 def pdf_manifest():
     f = ROOT / "pdf_manifest.json"
@@ -182,28 +187,28 @@ def download_block(slug):
             'ملف المتن من إعداد الأكاديمية من نص المتن نفسه. ولا تُستضاف شروح عليها حقوق ناشر.</p>')
 
 def matn_cards(rel=""):
+    cats = []
+    for m in MUTOON:
+        c = m.get("category") or "متون"
+        if c not in cats:
+            cats.append(c)
     blocks = []
-    for cat, items in CATALOG:
-        if cat in HIDDEN_CATS:
-            continue  # قسم مخفي في الموقع فقط (السبورة تعرضه)
+    for cat in cats:
         cells = []
-        for slug, name, author, _ in items:
-            has = bool(MATNS_DATA.get(slug, {}).get("bayts"))
-            if has:
-                cells.append(f'<a class="mitem" href="{rel}{slug}">'
+        for m in [x for x in MUTOON if (x.get("category") or "متون") == cat]:
+            name = esc(m.get("short") or m.get("title") or m["slug"])
+            author = esc(m.get("author") or "")
+            if m.get("status") == "ready" and m.get("bayts"):
+                cells.append(f'<a class="mitem" href="{rel}{m["slug"]}">'
                              f'<span class="nm">{name} <span class="tag">متاح</span></span>'
-                             f'<span class="au">{author}</span></a>')
-            elif slug in MATNS_DATA:
-                cells.append(f'<a class="mitem" href="{rel}{slug}">'
-                             f'<span class="nm">{name} <span class="tag soon">قريبًا</span></span>'
                              f'<span class="au">{author}</span></a>')
             else:
                 cells.append(f'<div class="mitem soon"><span class="nm">{name} '
                              f'<span class="tag soon">قريبًا</span></span><span class="au">{author}</span></div>')
-        blocks.append(f'<div class="cat"><h3>{cat}</h3><div class="mgrid">{"".join(cells)}</div></div>')
+        blocks.append(f'<div class="cat"><h3>{esc(cat)}</h3><div class="mgrid">{"".join(cells)}</div></div>')
     return "".join(blocks)
 
-MATN_NAMES = dict((s, n) for _, items in CATALOG for s, n, a, av in items)
+MATN_NAMES = dict((m["slug"], m.get("short") or m.get("title") or m["slug"]) for m in MUTOON)
 
 
 def books_body():
@@ -519,17 +524,18 @@ def main():
     mb = f"""<div class="phead"><div class="wrap">
         <span class="kicker">مكتبة المتون</span>
         <h1>المتون العلمية</h1>
-        <p class="lede">مكتبة المتون مرتّبة على الفنون. كل متن متاح له صفحة فيها نبذة عن المتن والناظم، وأبياته مرقّمة على أبوابه، وبحث في الأبيات.</p>
+        <p class="lede">مكتبة المتون مرتّبة على الفنون. المتن المتاح له صفحة فيها نبذة عن المتن والناظم، وأبياته مرقّمة على أبوابه، وبحث في الأبيات. وما عليه «قريبًا» يُضاف بنصه المعتمد.</p>
       </div></div>
       <div class="wrap" style="padding:34px 0 10px">
       {matn_cards()}
       <div class="note">المتون المعلَّمة بـ«قريبًا» لم يُضف نصها بعد. تُضاف بنصوصها المعتمدة، ولا يُعرض نص ناقص.</div>
+      <div class="note" style="margin-top:8px">عدد المتون في المكتبة: {to_ar(len(MUTOON))} متنًا، المتاح منها الآن {to_ar(len(MUTOON_READY))}.</div>
     </div>"""
     write("mutoon/index.html", page(f"المتون العلمية — {SITE['name']}", mb, active="mutoon/",
           desc="مكتبة المتون العلمية: التجويد والحديث والنحو والعقيدة، بنصوصها المرقّمة.", rel="../", rich=True, bodycls="inner"))
 
-    for slug, d in MATNS_DATA.items():
-        matn_page(slug, d)
+    for m in MUTOON_READY:
+        matn_page(m["slug"], MATNS_DATA[m["slug"]])
 
     # صفحة المصحف: عرض بصفحات المصحف، كل رواية بتقسيمها
     qb = """<div class="phead"><div class="wrap">
