@@ -348,7 +348,7 @@ PAGER_JS = """
 """
 
 
-def pages_viewer(slug, cfg):
+def pages_viewer(slug, cfg, path=None):
     imgs = []
     for n in range(1, cfg["count"] + 1):
         src = f'../../matn-pages/{cfg["dir"]}/' + (cfg["pattern"] % n)
@@ -363,10 +363,14 @@ def pages_viewer(slug, cfg):
             f'<span id="pc" class="pgcount"></span>'
             f'<button class="btn ghost small" id="nx" type="button">التالي</button></div>'
             f'<div class="pgview">{"".join(imgs)}</div></div>')
-    write(f'mutoon/{slug}.html',
-          page(f'{cfg["short"]} — {SITE["name"]}', body, active="mutoon/",
-               desc=f'{cfg["title"]} — {cfg["count"]} صفحة مصورة تُقرأ صفحة صفحة.',
-               rel="../", extra_js=PAGER_JS, rich=True, bodycls="inner"))
+    out = path or f'mutoon/{slug}.html'
+    back = '../' if out.endswith(f'/{slug}.html') else ''
+    body = body.replace('<a href="../mutoon/">المتون</a>',
+                        ('<a href="../mutoon/">المتون</a>' if not back
+                         else f'<a href="{slug}">نص المتن</a> / <a href="../mutoon/">المتون</a>'))
+    write(out, page(f'{cfg["short"]} — {SITE["name"]}', body, active="mutoon/",
+          desc=f'{cfg["title"]} — {cfg["count"]} صفحة مصورة تُقرأ صفحة صفحة.',
+          rel="../", extra_js=PAGER_JS, rich=True, bodycls="inner"))
 
 
 def about_block(d):
@@ -463,7 +467,9 @@ def matn_page(slug, d):
         unit = "حديثًا" if d.get("format") == "hadith" else "نصًّا"
         meta.append(f'<span class="chip">{to_ar(len(items))} {unit}</span>')
     body = [f'<div class="wrap"><div class="crumbs"><a href="../mutoon/">المتون</a> ← {esc(short)}</div>',
-            f'<div class="matn-head"><h1>{esc(title)}</h1><div class="meta">{"".join(meta)}</div></div>',
+            f'<div class="matn-head"><h1>{esc(title)}</h1><div class="meta">{"".join(meta)}</div></div>'
+            + ((f'<p style="margin:10px 0 0"><a class="btn ghost small" href="{slug}-pages">'
+                f'نسخة مصورة: {to_ar(PAGES[slug]["count"])} صفحة</a></p>') if slug in PAGES else ""),
             about_block(d), download_block(slug), sharh_section(slug)]
     if bayts or items:
         ph = "ابحث في الأحاديث (بدون تشكيل)…" if items else "ابحث في الأبيات (بدون تشكيل)…"
@@ -661,7 +667,8 @@ def main():
             if not src_dir.exists():
                 continue
             shutil.copytree(src_dir, dst_pages / cfg["dir"])
-            pages_viewer(slug, cfg)
+            ready_text = slug in {m["slug"] for m in MUTOON_READY}
+            pages_viewer(slug, cfg, f'mutoon/{slug}-pages.html' if ready_text else None)
 
     # صفحة المصحف: عرض بصفحات المصحف، كل رواية بتقسيمها
     qb = """<div class="phead"><div class="wrap">
