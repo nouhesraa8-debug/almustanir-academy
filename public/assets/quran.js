@@ -10,12 +10,25 @@
     warsh:  { label: 'ورش عن نافع',  font: "'QPC Warsh', 'Amiri', serif" }
   };
 
-  var state = { r: 'hafs', p: 1, size: 32 };
+  var state = { r: 'hafs', p: 1, size: 32, tj: false };
   var meta = null;      // صفحات الرواية الحالية
   var idx = null;       // فهرس السور
   var juzCache = {};
 
   function ar(n) { return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+
+
+  var TJ_LEGEND = '<div class="tjkey">' +
+    '<span><i style="background:#1b7f3b"></i>غنة</span>' +
+    '<span><i style="background:#7b3fa0"></i>إدغام</span>' +
+    '<span><i style="background:#1565c0"></i>إخفاء</span>' +
+    '<span><i style="background:#c2185b"></i>إقلاب</span>' +
+    '<span><i style="background:#e65100"></i>قلقلة</span>' +
+    '<span><i style="background:#8e0000"></i>مد لازم</span>' +
+    '<span><i style="background:#d32f2f"></i>مد واجب</span>' +
+    '<span><i style="background:#f9a825"></i>مد جائز</span>' +
+    '<span><i style="background:#757575"></i>حرف لا يُنطق</span>' +
+    '</div>';
 
   var elBody = document.getElementById('qbody');
   var elHead = document.getElementById('qhead');
@@ -30,6 +43,7 @@
       var r = u.searchParams.get('r'), p = parseInt(u.searchParams.get('p'), 10);
       if (RIWAYAT[r]) state.r = r;
       if (p >= 1 && p <= 604) state.p = p;
+      if (u.searchParams.get('tj') === '1') state.tj = true;
     } catch (e) {}
     try {
       var z = parseInt(localStorage.getItem('q-size'), 10);
@@ -60,7 +74,17 @@
   }
 
   function paintPills() {
-    [].forEach.call(document.querySelectorAll('.rpill'), function (b) {
+    var elTj = document.getElementById('qtj');
+  if (elTj && state.tj) { elTj.classList.add('on'); elTj.setAttribute('aria-pressed', 'true'); }
+  if (elTj) elTj.addEventListener('click', function () {
+    state.tj = !state.tj;
+    elTj.classList.toggle('on', state.tj);
+    elTj.setAttribute('aria-pressed', state.tj ? 'true' : 'false');
+    juzCache = {};
+    render();
+  });
+
+  [].forEach.call(document.querySelectorAll('.rpill'), function (b) {
       var on = b.getAttribute('data-r') === state.r;
       b.classList.toggle('on', on);
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
@@ -107,9 +131,12 @@
     if (cur) elSurah.value = String(cur.n);
     elPage.value = String(p);
     elBody.setAttribute('aria-busy', 'true');
-    var key = r + ':j' + j;
+    var tjOn = state.tj && r === 'hafs';
+    var key = r + ':j' + j + (tjOn ? ':tj' : '');
+    var url = tjOn ? '../../assets/quran-tajweed/hafs/j' + j + '.json'
+                   : '../../assets/quran/' + r + '/j' + j + '.json';
     var pr = juzCache[key] ? Promise.resolve(juzCache[key])
-      : get('../../assets/quran/' + r + '/j' + j + '.json').then(function (d) { juzCache[key] = d; return d; });
+      : get(url).then(function (d) { juzCache[key] = d; return d; });
     pr.then(function (d) {
       if (state.r !== r || state.p !== p) return;
       var pg = null;
@@ -126,7 +153,7 @@
         }
         out.push('<span class="ayah">' + a.t + ' <span class="an">' + ar(a.n) + '</span></span>');
       });
-      elBody.innerHTML = out.join(' ');
+      elBody.innerHTML = out.join(' ') + (tjOn ? TJ_LEGEND : '');
       elBody.setAttribute('aria-busy', 'false');
       elFoot.textContent = 'صفحة ' + ar(p) + ' من ' + ar(meta.length);
       document.getElementById('qprev').disabled = p <= 1;

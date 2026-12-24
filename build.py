@@ -660,6 +660,14 @@ def main():
     for m in MUTOON_READY:
         matn_page(m["slug"], MATNS_DATA[m["slug"]])
 
+    # بيانات التجويد الملون (حفص)
+    tj_src = DATA / "quran-tajweed"
+    tj_dst = PUB / "assets" / "quran-tajweed"
+    if tj_src.exists():
+        if tj_dst.exists():
+            shutil.rmtree(tj_dst)
+        shutil.copytree(tj_src, tj_dst)
+
     # المتون المصورة: ننسخ الصفحات ونولّد عارض لكل متن
     if PAGES:
         src_pages = DATA / "matn-pages"
@@ -694,6 +702,7 @@ def main():
             <select id="qsurah" aria-label="اختيار السورة"><option value="">جارٍ التحميل…</option></select>
             <select id="qjuz" aria-label="اختيار الجزء"><option value="1">الجزء ١</option></select>
             <label class="qjump">صفحة <input id="qpage" type="number" min="1" max="604" value="1" inputmode="numeric" aria-label="رقم الصفحة"></label>
+            <button id="qtj" class="rpill" type="button" aria-pressed="false">تجويد ملوّن</button>
             <div class="qsize"><span class="lb">الحجم</span>
               <button id="qzin" type="button" aria-label="تكبير الخط">+</button>
               <button id="qzout" type="button" aria-label="تصغير الخط">−</button></div>

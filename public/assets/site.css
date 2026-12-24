@@ -831,3 +831,19 @@ body.inner nav.main a[aria-current="page"]{background:rgba(201,162,74,.16);color
 .pg img{display:block;width:100%;height:auto}
 .pg figcaption{font-size:.78em;opacity:.55;text-align:center;padding:6px 0}
 @media(max-width:600px){.pgbar{top:54px}.pgview{gap:12px}}
+
+/* ألوان أحكام التجويد + مفتاح الألوان */
+.tj-ghunnah{color:#1b7f3b}
+.tj-idgham_ghunnah,.tj-idgham_wo_ghunnah,.tj-idgham_shafawi,.tj-idgham_mutajanisayn,.tj-idgham_mutaqaribayn{color:#7b3fa0}
+.tj-ikhafa,.tj-ikhafa_shafawi{color:#1565c0}
+.tj-iqlab{color:#c2185b}
+.tj-qalaqah{color:#e65100}
+.tj-madda_necessary{color:#8e0000}
+.tj-madda_obligatory{color:#d32f2f}
+.tj-madda_permissible{color:#f9a825}
+.tj-ham_wasl,.tj-laam_shamsiyah,.tj-slnt{color:#757575}
+.tjend{display:inline-block;font-size:.72em;border:1px solid #d9c9a3;border-radius:999px;padding:1px 6px;color:#7a6a45;margin:0 2px}
+.tjkey{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:16px;padding-top:10px;border-top:1px dashed #e2d8c2;font:600 12px/1.4 "Cairo",sans-serif;color:#3c3c3c}
+.tjkey span{display:flex;align-items:center;gap:5px}
+.tjkey i{width:11px;height:11px;border-radius:3px;display:inline-block}
+.rpill.on{background:var(--green-900);color:#fff;border-color:var(--green-900)}
