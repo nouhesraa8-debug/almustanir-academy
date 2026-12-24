@@ -221,7 +221,11 @@ def matn_cards(rel=""):
             src = MATNS_DATA.get(m["slug"], m)
             name = esc(src.get("short") or src.get("title") or m["slug"])
             author = esc(m.get("author") or "")
-            if m["slug"] in PAGES:
+            if m.get("status") == "ready" and (m.get("bayts") or m.get("items")):
+                cells.append(f'<a class="mitem" href="{rel}{m["slug"]}">'
+                             f'<span class="nm">{name} <span class="tag">متاح</span></span>'
+                             f'<span class="au">{author}</span></a>')
+            elif m["slug"] in PAGES:
                 cells.append(f'<a class="mitem" href="{rel}{m["slug"]}">'
                              f'<span class="nm">{name} <span class="tag">صفحات</span></span>'
                              f'<span class="au">{author}</span></a>')
