@@ -203,41 +203,7 @@ def matn_cards(rel=""):
         blocks.append(f'<div class="cat"><h3>{cat}</h3><div class="mgrid">{"".join(cells)}</div></div>')
     return "".join(blocks)
 
-def sharh_section(slug):
-    rows = SHARH.get(slug) or []
-    if not rows:
-        return ""
-    out = ['<div id="sharh" style="margin:26px 0 10px"><h2 style="font-size:20px;margin:0 0 4px">شروح المتن <span class="tag">' + to_ar(len(rows)) + ' شروح</span></h2>'
-           '<p class="sub" style="margin:0 0 12px">الملفات غير المستضافة عندنا تُفتح على صفحة المكتبة الأصلية في تاب جديد. '
-           'لا نستضيف شروحًا حديثة عليها حقوق ناشر.</p><div class="shlist">']
-    for r in rows:
-        out.append(f'<div class="shrow"><div><div class="shname">{esc(r["name"])}</div>'
-                   f'<div class="shmeta">{esc(r["author"])}{" · " + esc(r["edition"]) if r.get("edition") else ""}'
-                   f' · <span class="sz">{esc(r.get("size",""))}</span></div>'
-                   f'<div class="shsrc">الملف من {LIB_NAME}</div></div>'
-                   f'<a class="btn ghost small" href="{r["url"]}" target="_blank" rel="noopener">تحميل الشرح ↗</a></div>')
-    out.append('</div></div>')
-    return "".join(out)
-
-
 MATN_NAMES = dict((s, n) for _, items in CATALOG for s, n, a, av in items)
-
-
-def sharh_library():
-    blocks = []
-    for slug, rows in SHARH.items():
-        if not rows:
-            continue
-        cells = "".join(
-            f'<div class="shrow"><div><div class="shname">{esc(r["name"])}</div>'
-            f'<div class="shmeta">{esc(r["author"])}{" · " + esc(r["edition"]) if r.get("edition") else ""}'
-            f' · <span class="sz">{esc(r.get("size",""))}</span></div>'
-            f'<div class="shsrc">الملف من {LIB_NAME}</div></div>'
-            f'<a class="btn ghost small" href="{r["url"]}" target="_blank" rel="noopener">تحميل الشرح ↗</a></div>'
-            for r in rows)
-        blocks.append(f'<div class="cat"><h3>شروح {esc(MATN_NAMES.get(slug, slug))}</h3>'
-                      f'<div class="shlist">{cells}</div></div>')
-    return "".join(blocks)
 
 
 def books_body():
@@ -248,6 +214,66 @@ def books_body():
             f'<div class="wrap" style="padding:34px 0 10px">{matn_cards()}{sharh_library()}'
             f'<div class="note">المتون المعلَّمة بـ«قريبًا» لم يُضف نصها بعد، وتُضاف بنصوصها المعتمدة.</div>'
             f'</div>')
+
+
+def sharh_row(r, rel=""):
+    meta = [esc(r["author"])]
+    if r.get("edition"):
+        meta.append(esc(r["edition"]))
+    if r.get("pages"):
+        meta.append(f'{to_ar(r["pages"])} صفحة')
+    if r.get("size"):
+        meta.append(esc(r["size"]))
+    if r.get("file"):
+        btn = f'<a class="btn gold small" href="{rel}sharh/{r["slug"]}.html">افتح الشرح</a>'
+    else:
+        btn = '<span class="tag soon">قريبًا</span>'
+    return (f'<div class="shrow"><div><div class="shname">{esc(r["name"])}</div>'
+            f'<div class="shmeta">{" · ".join(meta)}</div></div>{btn}</div>')
+
+
+def sharh_library():
+    blocks = []
+    for slug, rows in SHARH.items():
+        if not rows:
+            continue
+        cells = "".join(sharh_row(r) for r in rows)
+        blocks.append(f'<div class="cat"><h3>شروح {esc(MATN_NAMES.get(slug, slug))}</h3>'
+                      f'<div class="shlist">{cells}</div></div>')
+    return "".join(blocks)
+
+
+def sharh_page(r, matn_name):
+    dl = (f'<a class="btn gold" href="../../downloads/sharh/{r["file"]}" download '
+          f'target="_blank" rel="noopener">تحميل الشرح (PDF)</a>')
+    return (f'<div class="phead"><div class="wrap">'
+            f'<span class="kicker">شروح المتون</span><h1>{esc(r["name"])}</h1>'
+            f'<p class="lede">{esc(r["desc"])}</p></div></div>'
+            f'<div class="wrap" style="padding:34px 0 var(--s5)">'
+            f'<div class="shpage">'
+            f'<div class="shfacts"><div><span>الشارح</span><strong>{esc(r["author"])}</strong></div>'
+            f'<div><span>الطبعة</span><strong>{esc(r.get("edition","—"))}</strong></div>'
+            f'<div><span>عدد الصفحات</span><strong>{to_ar(r["pages"]) if r.get("pages") else "—"}</strong></div>'
+            f'<div><span>حجم الملف</span><strong>{esc(r.get("size","—"))}</strong></div>'
+            f'<div><span>المتن</span><strong>{esc(matn_name)}</strong></div></div>'
+            f'<p class="sub">ملف مصور كامل، يُفتح في تاب جديد ويُحمّل على جهازك.</p>'
+            f'<p style="margin:18px 0 0">{dl}</p>'
+            f'<p style="margin:18px 0 0"><a class="btn ghost" href="../">رجوع إلى الكتب</a></p>'
+            f'</div></div>')
+
+
+def sharh_section(slug):
+    rows = SHARH.get(slug) or []
+    if not rows:
+        return ""
+    out = ['<div id="sharh" style="margin:26px 0 10px"><h2 style="font-size:20px;margin:0 0 4px">شروح المتن <span class="tag">'
+           + to_ar(len(rows)) + ' شروح</span></h2>'
+           '<p class="sub" style="margin:0 0 12px">الشروح المتاحة تُقرأ وتُحمّل من صفحاتها في الموقع.</p>'
+           '<div class="shlist">']
+    for r in rows:
+        out.append(sharh_row(r, rel="../books/"))
+    out.append('</div></div>')
+    return "".join(out)
 
 
 def about_block(d):
@@ -577,6 +603,15 @@ def main():
     for path, title, body, nav_key, desc in pages:
         key = [h for h, t in NAV if t == nav_key]
         write(path, page(f"{title} — {SITE['name']}", body, active=key[0] if key else "", desc=desc, rel="../", rich=True))
+
+    # صفحات الشروح المحمّلة عندنا
+    for mslug, rows in SHARH.items():
+        for r in rows:
+            if not r.get("file"):
+                continue
+            write(f"books/sharh/{r['slug']}.html",
+                  page(f'{r["name"]} — {SITE["name"]}', sharh_page(r, MATN_NAMES.get(mslug, mslug)),
+                       active="books/", desc=r["desc"], rel="../../", rich=True, bodycls="inner"))
 
     # عن الأكاديمية
     ab = json.loads((DATA / "about.json").read_text(encoding="utf-8"))
