@@ -780,7 +780,16 @@ def main():
   Content-Disposition: inline
   X-Content-Type-Options: nosniff
 """, encoding="utf-8")
-    (PUB / "_redirects").write_text("/ktb /books 301\n/ktb/ /books 301\n", encoding="utf-8")
+    red = ["/ktb /books 301", "/ktb/ /books 301"]
+    # مسارات اتشالت: تحويل دائم بدل الاعتماد على انتهاء كاش الحافة
+    for gone in ("al-jazariyyah", "al-sullam-al-munawraq", "alfiyyat-al-sira"):
+        red += [f"/mutoon/{gone} /mutoon/ 301", f"/mutoon/{gone}.html /mutoon/ 301"]
+    for gone in ("al-rahbiyyah", "al-sullam-al-munawraq", "alfiyyat-al-sira"):
+        red.append(f"/downloads/{gone}.pdf /mutoon/ 301")
+    red.append("/downloads/sharh/fath-al-aqfal.pdf /books/ 301")
+    red.append("/books/sharh/fath-al-aqfal /books/ 301")
+    red.append("/books/sharh/fath-al-aqfal.html /books/ 301")
+    (PUB / "_redirects").write_text("\n".join(red) + "\n", encoding="utf-8")
     (PUB / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {BASE}/sitemap.xml\n", encoding="utf-8")
     # ads.txt: بيفضل فاضي لحد ما يتحط معرّف ناشر أدسنس المعتمد.
     (PUB / "ads.txt").write_text("# Google AdSense: publisher ID pending\n", encoding="utf-8")
