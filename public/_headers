@@ -9,9 +9,3 @@
 /downloads/*
   Content-Disposition: inline
   X-Content-Type-Options: nosniff
-
-/downloads/books/*
-  Cache-Control: no-store
-
-/assets/books/*
-  Cache-Control: no-store
