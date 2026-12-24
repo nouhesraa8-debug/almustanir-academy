@@ -162,7 +162,7 @@ def load_matns():
 
 
 MATNS_DATA = load_matns()
-MUTOON_READY = [m for m in MUTOON if m.get("status") == "ready" and m.get("bayts")]
+MUTOON_READY = [m for m in MUTOON if m.get("status") == "ready" and (m.get("bayts") or m.get("items"))]
 MUTOON_SOON = [m for m in MUTOON if m not in MUTOON_READY]
 
 def pdf_manifest():
@@ -200,7 +200,7 @@ def matn_cards(rel=""):
         for m in [x for x in MUTOON if (x.get("category") or "متون") == cat]:
             name = esc(m.get("short") or m.get("title") or m["slug"])
             author = esc(m.get("author") or "")
-            if m.get("status") == "ready" and m.get("bayts"):
+            if m.get("status") == "ready" and (m.get("bayts") or m.get("items")):
                 cells.append(f'<a class="mitem" href="{rel}{m["slug"]}">'
                              f'<span class="nm">{name} <span class="tag">متاح</span></span>'
                              f'<span class="au">{author}</span></a>')
