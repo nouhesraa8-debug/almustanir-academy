@@ -248,6 +248,15 @@ def sharh_library():
     return "".join(blocks)
 
 
+def license_line(r):
+    if not r.get("license"):
+        return ""
+    d = r.get("license_date")
+    tail = f' — نُشرت على الأرشيف في {esc(d)}' if d else ""
+    return (f'<p class="sub" style="margin-top:12px">النسخة منشورة برخصة {esc(r["license"])}{tail}، '
+            f'فلا قيد على إعادة توزيعها.</p>')
+
+
 def sharh_page(r, matn_name):
     dl = (f'<a class="btn gold" href="../../downloads/sharh/{r["file"]}" download '
           f'target="_blank" rel="noopener">تحميل الشرح (PDF)</a>')
@@ -261,6 +270,7 @@ def sharh_page(r, matn_name):
             f'<div><span>عدد الصفحات</span><strong>{to_ar(r["pages"]) if r.get("pages") else "—"}</strong></div>'
             f'<div><span>حجم الملف</span><strong>{esc(r.get("size","—"))}</strong></div>'
             f'<div><span>المتن</span><strong>{esc(matn_name)}</strong></div></div>'
+            f'{license_line(r)}'
             f'<p class="sub">ملف مصور كامل، يُفتح في تاب جديد ويُحمّل على جهازك.</p>'
             f'<p style="margin:18px 0 0">{dl}</p>'
             f'<p style="margin:18px 0 0"><a class="btn ghost" href="../">رجوع إلى الكتب</a></p>'

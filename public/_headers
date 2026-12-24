@@ -9,3 +9,32 @@
 /downloads/*
   Content-Disposition: inline
   X-Content-Type-Options: nosniff
+
+# --- purge-placeholders ---
+/mutoon/al-jazariyyah
+/mutoon/al-jazariyyah.html
+  Cache-Control: no-store
+
+/mutoon/al-rahbiyyah
+/mutoon/al-rahbiyyah.html
+  Cache-Control: no-store
+
+/mutoon/al-sullam-al-munawraq
+/mutoon/al-sullam-al-munawraq.html
+  Cache-Control: no-store
+
+/mutoon/alfiyyat-al-sira
+/mutoon/alfiyyat-al-sira.html
+  Cache-Control: no-store
+
+/downloads/al-rahbiyyah.pdf
+  Cache-Control: no-store
+
+/downloads/al-sullam-al-munawraq.pdf
+  Cache-Control: no-store
+
+/downloads/alfiyyat-al-sira.pdf
+  Cache-Control: no-store
+
+/downloads/sharh/fath-al-aqfal.pdf
+  Cache-Control: no-store
