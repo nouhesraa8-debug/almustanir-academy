@@ -785,10 +785,16 @@ def main():
   X-Content-Type-Options: nosniff
 """, encoding="utf-8")
     red = ["/ktb /books 301", "/ktb/ /books 301"]
-    # مسارات اتشالت: تحويل دائم بدل الاعتماد على انتهاء كاش الحافة
+    # مسارات اتشالت: تحويل دائم بدل الاعتماد على انتهاء كاش الحافة.
+    # أي متن يرجع جاهز في الملف بيتشال تحويله تلقائيًا.
+    ready_slugs = {m["slug"] for m in MUTOON_READY}
     for gone in ("al-jazariyyah", "al-sullam-al-munawraq", "alfiyyat-al-sira"):
+        if gone in ready_slugs:
+            continue
         red += [f"/mutoon/{gone} /mutoon/ 301", f"/mutoon/{gone}.html /mutoon/ 301"]
     for gone in ("al-rahbiyyah", "al-sullam-al-munawraq", "alfiyyat-al-sira"):
+        if (PUB / "downloads" / f"{gone}.pdf").exists():
+            continue
         red.append(f"/downloads/{gone}.pdf /mutoon/ 301")
     red.append("/downloads/sharh/fath-al-aqfal.pdf /books/ 301")
     red.append("/books/sharh/fath-al-aqfal /books/ 301")
