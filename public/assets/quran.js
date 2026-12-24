@@ -26,6 +26,7 @@
     '<span><i style="background:#e65100"></i>قلقلة</span>' +
     '<span><i style="background:#8e0000"></i>مد لازم</span>' +
     '<span><i style="background:#d32f2f"></i>مد واجب</span>' +
+    '<span><i style="background:#00838f"></i>مد طبيعي</span>' +
     '<span><i style="background:#f9a825"></i>مد جائز</span>' +
     '<span><i style="background:#757575"></i>حرف لا يُنطق</span>' +
     '</div>';
@@ -153,7 +154,8 @@
         }
         out.push('<span class="ayah">' + a.t + ' <span class="an">' + ar(a.n) + '</span></span>');
       });
-      elBody.innerHTML = out.join(' ') + (tjOn ? TJ_LEGEND : '');
+      var note = (r === 'hafs') ? '' : ('<div class="tjnote"><i></i>العلامات الملوّنة في الصفحة هي علامات رواية ' + RIWAYAT[r].label + ' (الإمالة والتسهيل والنقل والتقليل) مأخوذة من نص الرواية نفسها.</div>');
+      elBody.innerHTML = out.join(' ') + (tjOn ? TJ_LEGEND : '') + note;
       elBody.setAttribute('aria-busy', 'false');
       elFoot.textContent = 'صفحة ' + ar(p) + ' من ' + ar(meta.length);
       document.getElementById('qprev').disabled = p <= 1;

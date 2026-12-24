@@ -723,9 +723,9 @@ body.inner nav.main a[aria-current="page"]{background:rgba(201,162,74,.16);color
 
 /* ===== قارئ المصحف ===== */
 @font-face{font-family:'QPC Hafs';src:url(fonts/hafs.woff2) format('woff2');font-display:block;font-weight:400}
-@font-face{font-family:'QPC Shouba';src:url(fonts/shouba.woff2) format('woff2');font-display:block;font-weight:400}
-@font-face{font-family:'QPC Qaloon';src:url(fonts/qaloon.woff2) format('woff2');font-display:block;font-weight:400}
-@font-face{font-family:'QPC Warsh';src:url(fonts/warsh.woff2) format('woff2');font-display:block;font-weight:400}
+@font-face{font-family:'QPC Shouba';src:url(fonts/shouba-c.woff2) format('woff2');font-display:block;font-weight:400}
+@font-face{font-family:'QPC Qaloon';src:url(fonts/qaloon-c.woff2) format('woff2');font-display:block;font-weight:400}
+@font-face{font-family:'QPC Warsh';src:url(fonts/warsh-c.woff2) format('woff2');font-display:block;font-weight:400}
 .qbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;
   background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 14px;box-shadow:var(--shadow);margin:18px 0 20px}
 .rtabs{display:flex;gap:6px;flex-wrap:wrap}
@@ -840,6 +840,7 @@ body.inner nav.main a[aria-current="page"]{background:rgba(201,162,74,.16);color
 .tj-qalaqah{color:#e65100}
 .tj-madda_necessary{color:#8e0000}
 .tj-madda_obligatory{color:#d32f2f}
+.tj-madda_normal{color:#00838f}
 .tj-madda_permissible{color:#f9a825}
 .tj-ham_wasl,.tj-laam_shamsiyah,.tj-slnt{color:#757575}
 .tjend{display:inline-block;font-size:.72em;border:1px solid #d9c9a3;border-radius:999px;padding:1px 6px;color:#7a6a45;margin:0 2px}
@@ -847,3 +848,7 @@ body.inner nav.main a[aria-current="page"]{background:rgba(201,162,74,.16);color
 .tjkey span{display:flex;align-items:center;gap:5px}
 .tjkey i{width:11px;height:11px;border-radius:3px;display:inline-block}
 .rpill.on{background:var(--green-900);color:#fff;border-color:var(--green-900)}
+
+/* ملاحظة علامات الرواية تحت صفحة المصحف */
+.tjnote{margin-top:14px;padding-top:10px;border-top:1px dashed #e2d8c2;font:600 12px/1.6 "Cairo",sans-serif;color:#4a4a4a}
+.tjnote i{display:inline-block;width:11px;height:11px;border-radius:3px;background:#b3211c;margin-inline-end:6px;vertical-align:-1px}
