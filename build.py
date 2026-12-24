@@ -103,6 +103,8 @@ def page(title, body, active="", desc="", rel="", extra_head="", extra_js="", ri
         <a href="{rel}links/">كل الروابط</a>
         <a href="{rel}about">عن الأكاديمية</a>
         <a href="{rel}contact">تواصل</a>
+        <a href="{rel}privacy">سياسة الخصوصية</a>
+        <a href="{rel}terms">شروط الاستخدام</a>
       </div>
       <div class="foot-links foot-social">{sections.footer_links(esc)}</div>
     </div>
@@ -375,25 +377,44 @@ def matn_page(slug, d):
     short = d.get("short") or title
     bayts = d.get("bayts") or []
     sections = d.get("sections") or []
+    items = d.get("items") or []
     meta = [f'<span class="chip">{d.get("author","")}</span>'] if d.get("author") else []
     if d.get("field"): meta.append(f'<span class="chip">{d["field"]}</span>')
     if bayts: meta.append(f'<span class="chip">{to_ar(len(bayts))} بيتًا</span>')
+    elif items:
+        unit = "حديثًا" if d.get("format") == "hadith" else "نصًّا"
+        meta.append(f'<span class="chip">{to_ar(len(items))} {unit}</span>')
     body = [f'<div class="wrap"><div class="crumbs"><a href="../mutoon/">المتون</a> ← {esc(short)}</div>',
             f'<div class="matn-head"><h1>{esc(title)}</h1><div class="meta">{"".join(meta)}</div></div>',
             about_block(d), download_block(slug), sharh_section(slug)]
-    if bayts:
-        body.append('<div class="searchbar"><div class="row"><input id="q" type="search" '
-                    'placeholder="ابحث في الأبيات (بدون تشكيل)…" aria-label="بحث في الأبيات">'
+    if bayts or items:
+        ph = "ابحث في الأحاديث (بدون تشكيل)…" if items else "ابحث في الأبيات (بدون تشكيل)…"
+        body.append(f'<div class="searchbar"><div class="row"><input id="q" type="search" '
+                    f'placeholder="{ph}" aria-label="بحث في النص">'
                     '<span class="count" id="cnt"></span></div></div>')
-        by_n = {b["n"]: b for b in bayts}
+        by_n = {x["n"]: x for x in (bayts or items)}
         for sec in sections:
             body.append(f'<div class="sec-title">{esc(sec["title"])}</div>')
             for n in range(sec["from"], sec["to"] + 1):
                 b = by_n.get(n)
                 if not b: continue
-                body.append(f'<div class="bayt"><div class="num">{to_ar(n)}</div><div class="txt">'
-                            f'<span class="hemi">{esc(b["a"])}</span>'
-                            f'<span class="hemi">{esc(b["b"])}</span></div></div>')
+                if "text" in b:
+                    inner = ""
+                    if b.get("title"):
+                        inner += f'<span class="ititle" style="display:block;font-weight:700;margin-bottom:6px">{esc(b["title"])}</span>'
+                    inner += f'<span class="hemi">{esc(b["text"])}</span>'
+                    if b.get("takhrij"):
+                        inner += (f'<span class="takhrij" style="display:block;margin-top:8px;'
+                                  f'font-size:.86em;opacity:.8">{esc(b["takhrij"])}</span>')
+                    if b.get("zawaid"):
+                        inner += ('<span class="tag" style="display:inline-block;margin-top:8px;'
+                                  'font-size:.78em">من زيادة ابن رجب</span>')
+                    body.append(f'<div class="bayt"><div class="num">{to_ar(n)}</div>'
+                                f'<div class="txt">{inner}</div></div>')
+                else:
+                    body.append(f'<div class="bayt"><div class="num">{to_ar(n)}</div><div class="txt">'
+                                f'<span class="hemi">{esc(b["a"])}</span>'
+                                f'<span class="hemi">{esc(b["b"])}</span></div></div>')
     else:
         body.append('<div class="note" style="margin-top:10px">نص المتن قيد الإضافة. '
                     'النبذة أعلاه جاهزة، وسيُضاف النص مرقّمًا مع البحث فور اعتماده.</div>')
@@ -667,6 +688,75 @@ def main():
           desc="قنوات التواصل الرسمية لأكاديمية المستنير.", rich=True))
 
 
+    # صفحة سياسة الخصوصية
+    priv = """<div class="wrap prose" style="padding:var(--s4) 0 var(--s2)">
+      <h1>سياسة الخصوصية</h1>
+      <p class="lede">هذه الصفحة تبيّن ما يجمعه موقع أكاديمية المستنير من بيانات، ولماذا، وكيف تتحكم فيها. آخر تحديث: ٢٤ ديسمبر ٢٠٢٦.</p>
+
+      <h2>ما نجمعه</h2>
+      <p><strong>ما ترسله بنفسك.</strong> إذا راسلتنا من صفحة «تواصل» فأنت ترسل اسمك وبريدك الإلكتروني ونص رسالتك. نستخدمها للرد عليك ومتابعة طلبك فقط، ولا نستخدمها في أي غرض آخر.</p>
+      <p><strong>بيانات تقنية تلقائية.</strong> يقع الموقع على خدمة استضافة (Cloudflare Pages)، وهي تسجّل بيانات الطلبات المعتادة لأي موقع: عنوان IP، ونوع المتصفح والجهاز، والصفحة المطلوبة، ووقت الطلب. الغرض منها تشغيل الموقع وحمايته من إساءة الاستخدام، وهي غير مرتبطة باسمك.</p>
+      <p><strong>التحليلات.</strong> لا يستخدم الموقع في الوقت الحالي أي أداة لتحليل الزيارات أو تتبّع السلوك. وإذا أُضيفت أداة من هذا النوع فستُحدَّث هذه الصفحة قبل تشغيلها.</p>
+
+      <h2>الكوكيز</h2>
+      <p>لا يضع الموقع كوكيز خاصة به. وقد تضع الاستضافة كوكيز تقنية ضرورية للحماية وتشغيل الصفحات، ولا تُستخدم للتتبّع الإعلاني.</p>
+
+      <h2>الإعلانات</h2>
+      <p>الموقع لا يعرض إعلانات في الوقت الحالي. وهو مهيّأ لإضافة إعلانات Google AdSense لاحقًا لدعم استمرار الموقع. وعند تشغيلها فإن Google، بصفتها مورّدًا خارجيًا، قد تستخدم كوكيز لعرض إعلانات لك بحسب زياراتك لهذا الموقع ولمواقع أخرى، وقد تستخدم كوكي DoubleClick لهذا الغرض.</p>
+      <p>يمكنك معرفة كيف تستخدم Google البيانات في المواقع الشريكة من هنا: <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer">policies.google.com/technologies/partner-sites</a>، ويمكنك تعطيل الإعلانات المخصّصة من إعدادات إعلانات Google: <a href="https://www.google.com/settings/ads" target="_blank" rel="noopener noreferrer">google.com/settings/ads</a>. وسياسة خصوصية Google نفسها على <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">policies.google.com/privacy</a>.</p>
+
+      <h2>مشاركة البيانات</h2>
+      <p>لا نبيع بياناتك ولا نؤجّرها ولا نتاجر بها. ولا نشاركها إلا مع مزوّدي الخدمة الذين يقومون بتشغيل الموقع (الاستضافة، والبريد الذي نستقبل عليه رسائلك)، وبالحد اللازم لتقديم الخدمة، أو إذا ألزمنا بذلك القانون.</p>
+
+      <h2>مدة الاحتفاظ</h2>
+      <p>تُحفظ رسائل التواصل للمدة اللازمة للرد والمتابعة، وتُحذف عند طلبك. أما سجلات الاستضافة التقنية فتتبع مدة الاحتفاظ المعتادة لدى مزوّد الاستضافة.</p>
+
+      <h2>حقوقك</h2>
+      <p>يمكنك أن تطلب الاطلاع على ما وصلنا منك، أو تصحيحه، أو حذفه، عبر <a href="contact">صفحة التواصل</a>، وسنستجيب في حدود ما يسمح به النظام.</p>
+
+      <h2>الأطفال</h2>
+      <p>الموقع تعليمي موجّه لطلاب العلم عمومًا، ولا يجمع بيانات عن قصد من الأطفال دون سن الثالثة عشرة. وإذا وصلتنا بيانات من طفل وطلب وليّ أمره حذفها حذفناها.</p>
+
+      <h2>تعديلات على هذه السياسة</h2>
+      <p>قد تُحدَّث هذه الصفحة عند تغيّر ما نجمعه أو عند تشغيل خدمة جديدة، ويُذكر تاريخ آخر تحديث في أعلاها.</p>
+
+      <h2>التواصل</h2>
+      <p>لأي سؤال عن الخصوصية راسلنا من <a href="contact">صفحة التواصل</a>.</p>
+      </div>"""
+    write("privacy.html", page(f"سياسة الخصوصية — {SITE['name']}", priv, active="", desc="سياسة خصوصية موقع أكاديمية المستنير: ما يُجمع من بيانات، والكوكيز، والإعلانات، وكيف تتحكم في بياناتك.", rel="../", rich=True, bodycls="inner"))
+
+    # صفحة شروط الاستخدام
+    terms = """<div class="wrap prose" style="padding:var(--s4) 0 var(--s2)">
+      <h1>شروط الاستخدام</h1>
+      <p class="lede">باستخدامك موقع أكاديمية المستنير فإنك توافق على هذه الشروط. آخر تحديث: ٢٤ ديسمبر ٢٠٢٦.</p>
+
+      <h2>طبيعة الموقع</h2>
+      <p>الموقع تعليمي يقدّم متون التجويد والحديث والنحو والعقيدة وغيرها، مع نبذة عن كل متن وناظمه، وشروح متاحة للتحميل، ومواد صوتية ومرئية.</p>
+
+      <h2>المحتوى والاستخدام</h2>
+      <p>نصوص المتون نصوص علمية قديمة، ومصادرها الأصلية في الملك العام. أما اختيار النصوص ومراجعتها، والصفحات، والتصميم، والملفات التي أُعدّت في الأكاديمية فهي جهد الأكاديمية.</p>
+      <p>يُسمح باستخدام المحتوى للاطلاع والتعليم والتحفيظ، ونقله مع ذكر المصدر، ولا يجوز تغيير النصوص الشرعية أو تحريفها، ولا استعمال اسم الأكاديمية أو شعارها بما يوهم بأن ما ليس منها منها.</p>
+
+      <h2>دقة المعلومات</h2>
+      <p>نحرص على نقل النصوص كما وردت في مصادرها، ومراجعة ما ننشره. ومع ذلك قد يقع خطأ أو سهو، ونرحّب بمن ينبّهنا إليه من <a href="contact">صفحة التواصل</a> لنصحّحه.</p>
+
+      <h2>الإعلانات</h2>
+      <p>قد نضيف إعلانات في الموقع للمساعدة في استمراره. ولا نتحكم في محتوى المواقع التي تظهر إعلاناتها، ولا نتحمل مسؤولية ما فيها.</p>
+
+      <h2>الروابط الخارجية</h2>
+      <p>قد تحتوي بعض الصفحات روابط لمواقع أخرى. لا نتحمل مسؤولية محتواها أو سياساتها، ومراجعة تلك السياسات مسؤولية الزائر.</p>
+
+      <h2>استمرار الخدمة</h2>
+      <p>قد يتوقف الموقع مؤقتًا للصيانة أو التحديث، ولا نضمن استمراره دون انقطاع، ولا نتحمل مسؤولية أي انقطاع خارج إرادتنا.</p>
+
+      <h2>تعديل الشروط</h2>
+      <p>قد نحدّث هذه الشروط، ويُذكر تاريخ آخر تحديث في أعلى الصفحة، ويُعدّ استمرارك في استخدام الموقع قبولًا بالنسخة المحدّثة.</p>
+
+      <h2>التواصل</h2>
+      <p>لأي استفسار عن هذه الشروط راسلنا من <a href="contact">صفحة التواصل</a>.</p>
+      </div>"""
+    write("terms.html", page(f"شروط الاستخدام — {SITE['name']}", terms, active="", desc="شروط استخدام موقع أكاديمية المستنير: طبيعة المحتوى، والاستخدام المسموح، والإعلانات، والمسؤوليات.", rel="../", rich=True, bodycls="inner"))
+
     # sitemap / robots / 404
     BASE = BASE_URL
     urls = sorted(str(q.relative_to(PUB)) for q in PUB.rglob("*.html"))
@@ -692,6 +782,8 @@ def main():
 """, encoding="utf-8")
     (PUB / "_redirects").write_text("/ktb /books 301\n/ktb/ /books 301\n", encoding="utf-8")
     (PUB / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {BASE}/sitemap.xml\n", encoding="utf-8")
+    # ads.txt: بيفضل فاضي لحد ما يتحط معرّف ناشر أدسنس المعتمد.
+    (PUB / "ads.txt").write_text("# Google AdSense: publisher ID pending\n", encoding="utf-8")
     write("404.html", page("الصفحة غير موجودة — " + SITE["name"],
         """<div class="wrap" style="padding:60px 0;text-align:center">
         <h1>الصفحة غير موجودة</h1>
