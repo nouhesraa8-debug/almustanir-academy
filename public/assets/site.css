@@ -877,3 +877,16 @@ html.js .btn:active{transform:translateY(0) scale(.985);transition-duration:.09s
   .card:active,.mitem:active,.btn:hover,.btn:active{transform:none!important}
 }
 
+
+/* ===== ظهور الكروت: CSS خالص، المحتوى ظاهر افتراضيًا ===== */
+@media (prefers-reduced-motion: no-preference){
+  html.js .card, html.js .mitem, html.js .vcard, html.js .brow,
+  html.js .lrow, html.js .shrow, html.js .cat{
+    animation:riseIn .5s cubic-bezier(.22,.61,.36,1) backwards;
+  }
+  html.js .cards > *:nth-child(2), html.js .mgrid > *:nth-child(2){animation-delay:.05s}
+  html.js .cards > *:nth-child(3), html.js .mgrid > *:nth-child(3){animation-delay:.1s}
+  html.js .cards > *:nth-child(4), html.js .mgrid > *:nth-child(4){animation-delay:.15s}
+  html.js .cards > *:nth-child(n+5), html.js .mgrid > *:nth-child(n+5){animation-delay:.2s}
+}
+@keyframes riseIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
