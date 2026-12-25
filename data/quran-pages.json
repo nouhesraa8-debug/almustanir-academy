@@ -1,0 +1,13 @@
+{
+  "qaloon": {
+    "title": "المصحف المجوّد الملوّن برواية قالون عن نافع",
+    "short": "المصحف المجوّد — قالون",
+    "riwayah": "قالون عن نافع",
+    "dir": "quran-qaloon",
+    "count": 604,
+    "pattern": "page-%03d.jpg",
+    "note": "صفحات مصحف التجويد الملوّن، تُقرأ صفحة صفحة.",
+    "publisher": "دار المعرفة (نسخة مصورة)",
+    "source": "https://archive.org/details/moshaf-tajwed-qaloun"
+  }
+}

@@ -164,6 +164,9 @@ def load_matns():
 MATNS_DATA = load_matns()
 
 # متون تُعرض كصفحات مصورة (data/matn-pages.json + الصور في data/matn-pages/<dir>/)
+QURAN_PAGES_FILE = DATA / "quran-pages.json"
+QURAN_PAGES = json.loads(QURAN_PAGES_FILE.read_text(encoding="utf-8")) if QURAN_PAGES_FILE.exists() else {}
+
 PAGES_FILE = DATA / "matn-pages.json"
 PAGES = json.loads(PAGES_FILE.read_text(encoding="utf-8")) if PAGES_FILE.exists() else {}
 
@@ -352,27 +355,38 @@ PAGER_JS = """
 """
 
 
-def pages_viewer(slug, cfg, path=None):
+def quran_pages_links():
+    if not QURAN_PAGES:
+        return ""
+    items = "".join(
+        f'<a class="rpill" href="{rw}-pages">{esc(cfg.get("riwayah") or cfg["short"])} — نسخة مصورة</a>'
+        for rw, cfg in QURAN_PAGES.items())
+    return items
+
+
+def pages_viewer(slug, cfg, path=None, img_prefix="../../matn-pages",
+                 back_href="../mutoon/", back_label="المتون"):
     imgs = []
     for n in range(1, cfg["count"] + 1):
-        src = f'../../matn-pages/{cfg["dir"]}/' + (cfg["pattern"] % n)
+        src = f'{img_prefix}/{cfg["dir"]}/' + (cfg["pattern"] % n)
         imgs.append(f'<figure class="pg"><img loading="lazy" decoding="async" src="{src}" '
                     f'alt="صفحة {to_ar(n)} من {esc(cfg["short"])}"><figcaption>{to_ar(n)}</figcaption></figure>')
+    out = path or f'mutoon/{slug}.html'
+    ready_text = slug in {m["slug"] for m in MUTOON_READY}
+    crumbs = f'<a href="{back_href}">{back_label}</a>'
+    if ready_text and back_href == "../mutoon/":
+        crumbs = f'<a href="{slug}">نص المتن</a> / ' + crumbs
     body = (f'<div class="phead"><div class="wrap">'
-            f'<span class="kicker">متن مصور</span><h1>{esc(cfg["title"])}</h1>'
+            f'<span class="kicker">{esc(cfg.get("kicker", "متن مصور"))}</span><h1>{esc(cfg["title"])}</h1>'
             f'<p class="lede">{esc(cfg.get("note",""))}</p></div></div>'
             f'<div class="wrap" style="padding:20px 0 var(--s5)">'
-            f'<div class="crumbs" style="margin-bottom:10px"><a href="../mutoon/">المتون</a> ← {esc(cfg["short"])}</div>'
+            f'<div class="crumbs" style="margin-bottom:10px">{crumbs} ← {esc(cfg["short"])}</div>'
             f'<div class="pgbar"><button class="btn ghost small" id="pv" type="button">السابق</button>'
             f'<span id="pc" class="pgcount"></span>'
             f'<button class="btn ghost small" id="nx" type="button">التالي</button></div>'
             f'<div class="pgview">{"".join(imgs)}</div></div>')
-    out = path or f'mutoon/{slug}.html'
-    back = '../' if out.endswith(f'/{slug}.html') else ''
-    body = body.replace('<a href="../mutoon/">المتون</a>',
-                        ('<a href="../mutoon/">المتون</a>' if not back
-                         else f'<a href="{slug}">نص المتن</a> / <a href="../mutoon/">المتون</a>'))
-    write(out, page(f'{cfg["short"]} — {SITE["name"]}', body, active="mutoon/",
+    active = "quran/" if out.startswith("quran/") else "mutoon/"
+    write(out, page(f'{cfg["short"]} — {SITE["name"]}', body, active=active,
           desc=f'{cfg["title"]} — {cfg["count"]} صفحة مصورة تُقرأ صفحة صفحة.',
           rel="../", extra_js=PAGER_JS, rich=True, bodycls="inner"))
 
@@ -683,6 +697,21 @@ def main():
             ready_text = slug in {m["slug"] for m in MUTOON_READY}
             pages_viewer(slug, cfg, f'mutoon/{slug}-pages.html' if ready_text else None)
 
+    # صفحات المصاحف المصورة (مصحف التجويد الملوّن)
+    if QURAN_PAGES:
+        qp_src = DATA / "matn-pages"
+        qp_dst = PUB / "matn-pages"
+        qp_dst.mkdir(parents=True, exist_ok=True)
+        for rw, cfg in QURAN_PAGES.items():
+            sd = qp_src / cfg["dir"]
+            if sd.exists():
+                dd = qp_dst / cfg["dir"]
+                if dd.exists():
+                    shutil.rmtree(dd)
+                shutil.copytree(sd, dd)
+                pages_viewer(rw, cfg, f'quran/{rw}-pages.html',
+                             img_prefix='../matn-pages', back_href='../quran/', back_label='المصحف')
+
     # صفحة المصحف: عرض بصفحات المصحف، كل رواية بتقسيمها
     qb = """<div class="phead"><div class="wrap">
         <span class="kicker">نصوص المصحف برواياتها</span>
@@ -703,6 +732,7 @@ def main():
             <select id="qjuz" aria-label="اختيار الجزء"><option value="1">الجزء ١</option></select>
             <label class="qjump">صفحة <input id="qpage" type="number" min="1" max="604" value="1" inputmode="numeric" aria-label="رقم الصفحة"></label>
             <button id="qtj" class="rpill" type="button" aria-pressed="false">تجويد ملوّن</button>
+            {quran_pages_links()}
             <div class="qsize"><span class="lb">الحجم</span>
               <button id="qzin" type="button" aria-label="تكبير الخط">+</button>
               <button id="qzout" type="button" aria-label="تصغير الخط">−</button></div>
