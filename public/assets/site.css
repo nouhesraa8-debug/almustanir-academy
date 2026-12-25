@@ -524,8 +524,10 @@ footer.site{background:var(--brand-700)}
 html.js body{animation:pagein .2s ease-out both}
 @keyframes pagein{from{opacity:0}to{opacity:1}}
 html.leaving body{opacity:0;transition:opacity .1s ease-out}
-html.js .reveal{opacity:0;transform:translateY(8px);
-  transition:opacity .26s ease-out,transform .26s ease-out}
+/* العناصر تظهر بأنيميشن CSS عند التحميل: مفيش محتوى بيفضل مخفي لو الجافاسكريبت اتأخر أو وقف */
+@media (prefers-reduced-motion: no-preference){
+  html.js .reveal{animation:riseIn .5s cubic-bezier(.22,.61,.36,1) backwards}
+}
 html.js .reveal.in{opacity:1;transform:none}
 
 .btn,nav.main a,.card,.mitem,.vcard,.acc,.shrow,summary,.foot-links a,.contact-ch{

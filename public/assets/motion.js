@@ -70,10 +70,7 @@
       g.to(lede,{yPercent:-6,ease:'none',scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom top',scrub:.8}});
     }
     /* ظهور الأقسام والكروت */
-    g.utils.toArray('.block').forEach(function(el){
-      g.from(el,{y:8,opacity:0,duration:.5,ease:'power2.out',clearProps:'transform,opacity',
-        scrollTrigger:{trigger:el,start:'top 90%',once:true}});
-    });
+    /* الأقسام بتظهر بأنيميشن CSS، مفيش إخفاء بالجافاسكريبت */
     /* بارالاكس للصور بسرعات مختلفة */
     g.utils.toArray('.darkband img, .hero-art img, .vfeat img').forEach(function(img){
       g.fromTo(img,{yPercent:-4,scale:1.06},{yPercent:4,scale:1.02,ease:'none',
