@@ -1019,3 +1019,17 @@ html.rv .rv-i.rv-in.btn:active{transform:scale(.95)}
   .brand span{white-space:normal;line-height:1.15;font-size:11px}
   .bar{gap:5px}
 }
+
+/* ===== صور صفحة «عن الأكاديمية» ===== */
+.about-photo{margin:var(--s3) 0 var(--s4);display:flex;justify-content:center}
+.about-photo img{display:block;width:100%;max-width:560px;height:auto;border-radius:22px;
+  border:1px solid var(--gold-line);box-shadow:0 20px 44px rgba(8,48,31,.14)}
+.about-2col{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);gap:30px;
+  align-items:start;margin-top:var(--s3)}
+.about-side{margin:0}
+.about-side img{display:block;width:100%;height:auto;border-radius:18px;
+  border:1px solid var(--gold-line);box-shadow:0 14px 32px rgba(8,48,31,.12)}
+@media (max-width:860px){
+  .about-2col{grid-template-columns:1fr;gap:18px}
+  .about-photo img{max-width:100%}
+}

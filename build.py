@@ -894,11 +894,26 @@ def main():
       <h1>{esc(ab["h1"])}</h1>
       <p class="lede">{esc(ab["definition"])}</p>
 
-      <div class="prose" style="margin-top:var(--s3)">
-        <h2>الرؤية</h2>
-        <p>{esc(ab["vision"])}</p>
-        <h2>الرسالة</h2>
-        <p>{esc(ab["mission"])}</p>
+      <figure class="about-photo">
+        <picture>
+          <source srcset="assets/about-wall.webp" type="image/webp">
+          <img src="assets/about-wall.jpg" alt="شعار أكاديمية المستنير على حائط ذهبي مضاء من أعلى" width="1000" height="1000" loading="lazy" decoding="async">
+        </picture>
+      </figure>
+
+      <div class="about-2col">
+        <div class="prose">
+          <h2>الرؤية</h2>
+          <p>{esc(ab["vision"])}</p>
+          <h2>الرسالة</h2>
+          <p>{esc(ab["mission"])}</p>
+        </div>
+        <figure class="about-side">
+          <picture>
+            <source srcset="assets/about-frame.webp" type="image/webp">
+            <img src="assets/about-frame.jpg" alt="شعار أكاديمية المستنير في برواز بجانب مصحف ومسبحة" width="1100" height="734" loading="lazy" decoding="async">
+          </picture>
+        </figure>
       </div>
 
       <h2 style="font-size:22px;margin:var(--s4) 0 14px">قيمنا</h2>
