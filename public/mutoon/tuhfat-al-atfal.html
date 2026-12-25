@@ -20,7 +20,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@400;600;700;800;900&family=Noto+Naskh+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
 <script>document.documentElement.className+=" js";</script>
 <noscript><style>.reveal,.rv-i,.mask,.plx{opacity:1!important;transform:none!important;animation:none!important;clip-path:none!important;will-change:auto!important}html body{animation:none!important}.hdprog,#prog{display:none!important}</style></noscript>
-<link rel="stylesheet" href="../assets/site.css?v=3ae4ab23">
+<link rel="stylesheet" href="../assets/site.css?v=a06498f3">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6313865773401243" crossorigin="anonymous"></script>
 <link rel="canonical" href="https://almustanir-academy-cdd.pages.dev/mutoon/tuhfat-al-atfal">
 <meta property="og:url" content="https://almustanir-academy-cdd.pages.dev/mutoon/tuhfat-al-atfal">
@@ -254,7 +254,7 @@
       .replace(/[\u0623\u0625\u0622\u0671]/g,'\u0627').replace(/\u0649/g,'\u064A')
       .replace(/\u0629/g,'\u0647').replace(/\s+/g,' ').trim();
   }
-  var bayts=[].slice.call(document.querySelectorAll('.bayt'));
+  var bayts=[].slice.call(document.querySelectorAll('.bayt, .nthr'));
   var secs=[].slice.call(document.querySelectorAll('.sec-title'));
   bayts.forEach(function(b){ b.dataset.n=norm(b.textContent); });
   input.addEventListener('input',function(){
@@ -271,7 +271,7 @@
       }
       s.style.display=(q&&!any)?'none':'';
     });
-    if(count) count.textContent= q? (shown+' بيت') : '';
+    if(count) count.textContent= q? (shown+' نتيجة') : '';
   });
 })();
 </script>

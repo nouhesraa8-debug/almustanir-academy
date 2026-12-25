@@ -635,7 +635,7 @@ SEARCH_JS = """
       .replace(/[\\u0623\\u0625\\u0622\\u0671]/g,'\\u0627').replace(/\\u0649/g,'\\u064A')
       .replace(/\\u0629/g,'\\u0647').replace(/\\s+/g,' ').trim();
   }
-  var bayts=[].slice.call(document.querySelectorAll('.bayt'));
+  var bayts=[].slice.call(document.querySelectorAll('.bayt, .nthr'));
   var secs=[].slice.call(document.querySelectorAll('.sec-title'));
   bayts.forEach(function(b){ b.dataset.n=norm(b.textContent); });
   input.addEventListener('input',function(){
@@ -652,7 +652,7 @@ SEARCH_JS = """
       }
       s.style.display=(q&&!any)?'none':'';
     });
-    if(count) count.textContent= q? (shown+' بيت') : '';
+    if(count) count.textContent= q? (shown+' نتيجة') : '';
   });
 })();
 </script>
@@ -707,7 +707,7 @@ def matn_page(slug, d):
                     if b.get("zawaid"):
                         inner += ('<span class="tag" style="display:inline-block;margin-top:8px;'
                                   'font-size:.78em">من زيادة ابن رجب</span>')
-                    body.append(f'<div class="bayt"><div class="num">{to_ar(n)}</div>'
+                    body.append(f'<div class="nthr"><div class="num">{to_ar(n)}</div>'
                                 f'<div class="txt">{inner}</div></div>')
                 else:
                     body.append(f'<div class="bayt"><div class="num">{to_ar(n)}</div><div class="txt">'
@@ -718,7 +718,7 @@ def matn_page(slug, d):
                     'النبذة أعلاه جاهزة، وسيُضاف النص مرقّمًا مع البحث فور اعتماده.</div>')
     body.append('</div>')
     write(f"mutoon/{slug}.html", page(f"{short} — {SITE['name']}", "".join(body),
-          active="mutoon/", desc=f"{title} — نبذة عن المتن والناظم، والأبيات مرقّمة.",
+          active="mutoon/", desc=f"{title} — نبذة عن المتن والناظم، " + ("والأبيات مرقّمة." if bayts else "ونصّه مقسّم على أبوابه."),
           rel="../", extra_js=SEARCH_JS, rich=True))
 
 # ---------- المواضيع ----------
