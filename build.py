@@ -666,18 +666,24 @@ def matn_page(slug, d):
     items = d.get("items") or []
     meta = [f'<span class="chip">{d.get("author","")}</span>'] if d.get("author") else []
     if d.get("field"): meta.append(f'<span class="chip">{d["field"]}</span>')
-    UNIT_WORD = {"بيت": "بيتًا", "حديث": "حديثًا", "باب": "بابًا", "فقرة": "فقرة"}
+    UNIT_WORD = {"بيت": "بيتًا", "حديث": "حديثًا", "باب": "بابًا", "فصل": "فصلًا",
+                 "أصل": "أصلًا", "مقطع": "مقطعًا", "فقرة": "فقرة"}
+    is_nazm = bool(bayts)
+    unit = d.get("unit") or ("بيت" if is_nazm else ("حديث" if d.get("format") == "hadith" else "باب"))
+    meta.append(f'<span class="chip">{"نظم" if is_nazm else "متن نثري"}</span>')
     n_units = d.get("item_count") or len(bayts or items)
     if n_units:
-        u = d.get("unit") or ("بيت" if bayts else ("حديث" if d.get("format") == "hadith" else "نص"))
-        meta.append(f'<span class="chip">{to_ar(n_units)} {UNIT_WORD.get(u, u)}</span>')
+        meta.append(f'<span class="chip">{to_ar(n_units)} {UNIT_WORD.get(unit, unit)}</span>')
     body = [f'<div class="wrap"><div class="crumbs"><a href="../mutoon/">المتون</a> ← {esc(short)}</div>',
             f'<div class="matn-head"><h1>{esc(title)}</h1><div class="meta">{"".join(meta)}</div></div>'
             + ((f'<p style="margin:10px 0 0"><a class="btn ghost small" href="{slug}-pages">'
                 f'نسخة مصورة: {to_ar(PAGES[slug]["count"])} صفحة</a></p>') if slug in PAGES else ""),
             about_block(d), download_block(slug), sharh_section(slug)]
     if bayts or items:
-        ph = "ابحث في الأحاديث (بدون تشكيل)…" if items else "ابحث في الأبيات (بدون تشكيل)…"
+        _u = d.get("unit") or ("حديث" if d.get("format") == "hadith" else "باب")
+        _lbl = {"حديث": "الأحاديث", "باب": "الأبواب", "فصل": "الفصول",
+                "أصل": "الأصول", "مقطع": "المقاطع"}.get(_u, "النص")
+        ph = ("ابحث في الأبيات (بدون تشكيل)…" if bayts else "ابحث في " + _lbl + " (بدون تشكيل)…")
         body.append(f'<div class="searchbar"><div class="row"><input id="q" type="search" '
                     f'placeholder="{ph}" aria-label="بحث في النص">'
                     '<span class="count" id="cnt"></span></div></div>')
