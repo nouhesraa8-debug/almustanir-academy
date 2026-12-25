@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """بناء موقع أكاديمية المستنير (ملفات ثابتة) — يُشغَّل من /workspace/mustanir-site."""
-import json, shutil, pathlib, sys, re
+import json, shutil, pathlib, sys, re, hashlib
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from content import SITE, MATNS, CATALOG, ARTICLES, SHARH, LIB_NAME, HIDDEN_CATS
 import sections
@@ -11,6 +11,18 @@ ROOT = pathlib.Path(__file__).parent
 PUB = ROOT / "public"
 BASE_URL = "https://almustanir-academy-cdd.pages.dev"
 DATA = ROOT / "data"
+
+def _asset_ver(*names):
+    """بصمة قصيرة لملفات الأصل عشان المتصفح ما يخدمش نسخة قديمة من الكاش."""
+    h = hashlib.md5()
+    for n in names:
+        p = PUB / "assets" / n
+        if p.exists():
+            h.update(p.read_bytes())
+    return h.hexdigest()[:8]
+
+ASSET_VER = _asset_ver("site.css")
+JS_VER = _asset_ver("motion.js")
 
 def to_ar(n):
     return str(n).translate(str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩"))
@@ -43,7 +55,7 @@ def page(title, body, active="", desc="", rel="", extra_head="", extra_js="", ri
     RICH_JS = ('<script src="%sassets/vendor/gsap.min.js"></script>'
                '<script src="%sassets/vendor/ScrollTrigger.min.js"></script>'
                '<script src="%sassets/vendor/lenis.min.js"></script>'
-               '<script src="%sassets/motion.js"></script>' % (rel, rel, rel, rel)) if rich else ""
+               '<script src="%sassets/motion.js?v=%s"></script>' % (rel, rel, rel, rel, JS_VER)) if rich else ""
     cur = ' aria-current="page"'
     nav = "".join(
         '<a href="%s%s"%s>%s</a>' % (rel, h, cur if h.rstrip("/") == active.rstrip("/") else "", t)
@@ -70,7 +82,7 @@ def page(title, body, active="", desc="", rel="", extra_head="", extra_js="", ri
 <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@400;600;700;800;900&family=Noto+Naskh+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
 <script>document.documentElement.className+=" js";</script>
 <noscript><style>.reveal,.rv-i,.mask,.plx{{opacity:1!important;transform:none!important;animation:none!important;clip-path:none!important;will-change:auto!important}}html body{{animation:none!important}}.hdprog,#prog{{display:none!important}}</style></noscript>
-<link rel="stylesheet" href="{rel}assets/site.css">
+<link rel="stylesheet" href="{rel}assets/site.css?v={ASSET_VER}">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6313865773401243" crossorigin="anonymous"></script>
 {extra_head}</head>
 <body class="{bodycls}">
@@ -464,14 +476,14 @@ MOTION_JS = """
 (function(){
   var d=document.documentElement;
   var rm=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)');
-  if(rm&&rm.matches) return;
-  var sel='.acc,.sect-head,.contact-ch,.steps>li,.about-fig,.about-photo,.about-side,.about-2col .prose>*,.brow,.lrow,.vcard';
+  var gentle=!!(rm&&rm.matches);
+  var sel='.acc,.sect-head,.contact-ch,.steps>li,.ab-hero,.ab-media,.ab-copy>*,.ab-grid>.card,.brow,.lrow,.vcard';
   var els=[].slice.call(document.querySelectorAll(sel));
   if(!('IntersectionObserver' in window)) return;
   els.forEach(function(el,i){
     var p=el.parentElement, sibs=p?[].slice.call(p.children).filter(function(c){return c.matches(sel);}):[];
     var k=sibs.indexOf(el); if(k<0)k=0;
-    el.style.transitionDelay=Math.min(k*45,180)+'ms';
+    el.style.transitionDelay=Math.min(k*(gentle?35:70),gentle?140:260)+'ms';
     el.classList.add('reveal');
   });
   var io=new IntersectionObserver(function(entries){
@@ -519,18 +531,27 @@ MOTION_JS = """
     document.body.appendChild(prog);
   }
 
-  var plx=reduce?[]:[].slice.call(document.querySelectorAll('.about-photo img,.about-side img,.about-fig img'));
-  var plxOn=window.innerWidth>820;
+  var plx=[].slice.call(document.querySelectorAll('.ab-media img,.ab-hero img'));
+  var heroEl=document.querySelector('.hero-emblem');
+  var heroSec=document.querySelector('.hhero,.phead');
+  var gk=reduce?0.5:1;
   function plxFrame(){
-    var vh=window.innerHeight;
+    var vh=window.innerHeight, y=window.pageYOffset||d.scrollTop||0;
     for(var i=0;i<plx.length;i++){
       var el=plx[i], r=el.getBoundingClientRect();
-      if(r.bottom<-40||r.top>vh+40){ continue; }
+      if(r.bottom<-60||r.top>vh+60){ continue; }
       var c=((r.top+r.height/2)-vh/2)/vh;
-      var k=parseFloat(el.getAttribute('data-plx'))||11;
-      var ty=Math.max(-k,Math.min(k,-c*k*1.7));
+      var k=parseFloat(el.getAttribute('data-plx'))||36;
+      var ty=Math.max(-k,Math.min(k,-c*k*1.9))*gk;
       if(!el.classList.contains('plx')) el.classList.add('plx');
-      el.style.transform='translate3d(0,'+ty.toFixed(2)+'px,0)';
+      el.style.transform='translate3d(0,'+ty.toFixed(1)+'px,0) scale('+(1+Math.abs(c)*0.05).toFixed(3)+')';
+    }
+    if(heroEl&&heroSec){
+      var hh=heroSec.offsetHeight||1;
+      if(y<hh*1.6){
+        var p=Math.min(1,Math.max(0,y/hh));
+        heroEl.style.transform='translate3d(0,'+(-p*80*gk).toFixed(1)+'px,0) scale('+(1+p*0.14*gk).toFixed(3)+')';
+      }
     }
   }
 
@@ -557,13 +578,23 @@ MOTION_JS = """
       var p=h>0?Math.min(1,Math.max(0,y/h)):0;
       prog.style.transform='scaleX('+p.toFixed(4)+')';
     }
-    if(plxOn&&!reduce) plxFrame();
+    if(plxFrame) plxFrame();
     lastY=y;
   }
   function onScroll(){ if(!ticking){ ticking=true; requestAnimationFrame(frame); } }
   window.addEventListener('scroll',onScroll,{passive:true});
-  window.addEventListener('resize',function(){ plxOn=window.innerWidth>820; onScroll(); },{passive:true});
+  window.addEventListener('resize',onScroll,{passive:true});
   frame();
+
+  /* خطوط الفواصل بتترسم مع النزول */
+  var orns=[].slice.call(document.querySelectorAll('.orn'));
+  if(orns.length&&'IntersectionObserver' in window){
+    var io2=new IntersectionObserver(function(es){
+      es.forEach(function(en){ if(en.isIntersecting){ en.target.classList.add('on'); io2.unobserve(en.target); } });
+    },{threshold:.4});
+    orns.forEach(function(o){ io2.observe(o); });
+    setTimeout(function(){ orns.forEach(function(o){ o.classList.add('on'); }); },1600);
+  }
 
   /* عدّاد الأرقام: لو جي إس إيه بّي مش موجود أو الحركة متقّلة، الأرقام تتحسب هنا */
   var cnts=[].slice.call(document.querySelectorAll('[data-count]'));
@@ -989,35 +1020,33 @@ def main():
       <h1>{esc(ab["h1"])}</h1>
       <p class="lede">{esc(ab["definition"])}</p>
 
-      <figure class="about-photo">
+      <figure class="ab-hero">
         <picture>
           <source srcset="assets/about-wall.webp" type="image/webp">
           <img src="assets/about-wall.jpg" alt="شعار أكاديمية المستنير على حائط ذهبي مضاء من أعلى" width="1000" height="1000" loading="lazy" decoding="async">
         </picture>
       </figure>
 
-      <div class="about-2col">
-        <div class="prose">
+      <section class="ab-split">
+        <div class="ab-copy prose">
           <h2>الرؤية</h2>
           <p>{esc(ab["vision"])}</p>
           <h2>الرسالة</h2>
           <p>{esc(ab["mission"])}</p>
         </div>
-        <figure class="about-side">
+        <figure class="ab-media">
           <picture>
             <source srcset="assets/about-frame.webp" type="image/webp">
             <img src="assets/about-frame.jpg" alt="شعار أكاديمية المستنير في برواز بجانب مصحف ومسبحة" width="1100" height="734" loading="lazy" decoding="async">
           </picture>
         </figure>
-      </div>
+      </section>
 
-      <h2 style="font-size:22px;margin:var(--s4) 0 14px">قيمنا</h2>
-      <div class="cards">{vals}</div>
+      <h2 class="ab-h">قيمنا</h2>
+      <div class="ab-grid ab-grid-3">{vals}</div>
 
-      <h2 style="font-size:22px;margin:var(--s4) 0 14px">ما تقدّمه الأكاديمية</h2>
-      <div class="cards">{progs}</div>
-
-      <figure class="about-fig"><img src="assets/about-card.png" alt="أكاديمية المستنير لتحفيظ القرآن الكريم" width="700" height="700" loading="lazy"></figure>
+      <h2 class="ab-h">ما تقدّمه الأكاديمية</h2>
+      <div class="ab-grid ab-grid-2">{progs}</div>
 
       <div class="wrap" style="padding:0">
         <p style="font-size:18px;line-height:1.9;margin:var(--s3) 0 16px">{esc(ab["cta"])}</p>

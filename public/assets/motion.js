@@ -52,9 +52,6 @@
   var rose=document.querySelector('.hero-emblem .rosette');
   if(rose && !small){ g.to(rose,{rotate:360,duration:120,repeat:-1,ease:'none'}); }
   if(window.ScrollTrigger){
-    if(em && !small){
-      g.to(em,{yPercent:12,ease:'none',scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom top',scrub:.6}});
-    }
     if(lede){
       g.to(lede,{yPercent:-6,ease:'none',scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom top',scrub:.8}});
     }
@@ -161,10 +158,7 @@
         window.gsap.to(badge,{rotateY:cx*6,rotateX:-cy*5,transformPerspective:800,duration:.6,ease:'power2.out'});
       },{passive:true});
     }
-    if(!rm && window.ScrollTrigger){
-      window.gsap.fromTo(emb,{scale:1},{scale:.92,ease:'none',
-        scrollTrigger:{trigger:'.hhero',start:'top top',end:'bottom top',scrub:.6}});
-    }
+
   }
 })();
 
