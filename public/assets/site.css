@@ -521,7 +521,7 @@ footer.site{background:var(--brand-700)}
 .hero-panel .kicker{color:#f0dcae !important}
 
 /* ---- motion (٢٤/١٢): هادي، تحت ٣٠٠ مللي، ويحترم تقليل الحركة ---- */
-html.js body{animation:pagein .2s ease-out both}
+html.js body{animation:none}
 @keyframes pagein{from{opacity:0}to{opacity:1}}
 html.leaving body{opacity:0;transition:opacity .1s ease-out}
 /* العناصر تظهر بأنيميشن CSS عند التحميل: مفيش محتوى بيفضل مخفي لو الجافاسكريبت اتأخر أو وقف */

@@ -19,6 +19,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@400;600;700;800;900&family=Noto+Naskh+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
 <script>document.documentElement.className+=" js";</script>
+<noscript><style>.reveal,.rv-i,.mask,.plx{opacity:1!important;transform:none!important;animation:none!important;clip-path:none!important;will-change:auto!important}html body{animation:none!important}.hdprog,#prog{display:none!important}</style></noscript>
 <link rel="stylesheet" href="../assets/site.css">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6313865773401243" crossorigin="anonymous"></script>
 <link rel="canonical" href="https://almustanir-academy-cdd.pages.dev/mutoon/al-ajurrumiyyah">
@@ -96,7 +97,7 @@
   var d=document.documentElement;
   var rm=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)');
   if(rm&&rm.matches) return;
-  var sel='.acc,.sect-head,.contact-ch,.steps>li,.about-fig,.hero-art,.about-photo,.about-side,.about-2col .prose>*,.brow,.lrow,.vcard';
+  var sel='.acc,.sect-head,.contact-ch,.steps>li,.about-fig,.about-photo,.about-side,.about-2col .prose>*,.brow,.lrow,.vcard';
   var els=[].slice.call(document.querySelectorAll(sel));
   if(!('IntersectionObserver' in window)) return;
   els.forEach(function(el,i){
@@ -111,8 +112,11 @@
     });
   },{rootMargin:'0px 0px -8% 0px',threshold:0.06});
   els.forEach(function(el){ io.observe(el); });
-  // أمان: لو أي عنصر فضل مخفي لأي سبب، يظهر بعد ١.٥ ثانية
-  setTimeout(function(){ els.forEach(function(el){ el.classList.add('in'); }); },1500);
+  // أمان: أي عنصر لسه مخفي بعد ١.٢ ثانية يظهر، حتى لو المراقب ما اشتغلش
+  setTimeout(function(){ els.forEach(function(el){ el.classList.add('in'); }); },1200);
+  window.addEventListener('load',function(){
+    setTimeout(function(){ els.forEach(function(el){ el.classList.add('in'); }); },700);
+  });
   // fade between pages
   document.addEventListener('click',function(e){
     if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey) return;

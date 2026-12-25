@@ -34,8 +34,6 @@
     return spans;
   }
 
-  g.set('body',{opacity:1});
-
   /* شريط تقدم السكرول */
   var prog=document.createElement('div'); prog.id='prog'; document.body.appendChild(prog);
   function updProg(){
@@ -46,19 +44,9 @@
   window.addEventListener('scroll',updProg,{passive:true}); updProg();
 
 
-  /* الهيرو */
-  var h1=document.querySelector('.hero-copy h1');
-  var kick=document.querySelector('.hero .kicker');
-  var lede=document.querySelector('.hero .lede');
-  var acts=document.querySelector('.hero-actions');
+  /* الهيرو: ظاهر فورًا — مفيش أنيميشن دخول على أول شاشة */
   var em=document.querySelector('.hero-emblem');
-  var ws=words(h1);
-  var tl=g.timeline({defaults:{ease:'power3.out'}});
-  if(kick) tl.from(kick,{y:14,opacity:0,duration:.5},0);
-  if(ws.length) tl.from(ws,{y:26,opacity:0,duration:.7,stagger:.045},.1);
-  if(lede) tl.from(lede,{y:18,opacity:0,duration:.7},.45);
-  if(acts) tl.from(acts.children,{y:14,opacity:0,duration:.55,stagger:.08},.6);
-  if(em) tl.from(em,{scale:.94,opacity:0,duration:1.1},.2);
+  var lede=document.querySelector('.hero .lede');
 
   /* حركة مستمرة خفيفة + بارالاكس */
   var rose=document.querySelector('.hero-emblem .rosette');
@@ -78,7 +66,7 @@
         scrollTrigger:{trigger:img,start:'top bottom',end:'bottom top',scrub:.7}});
     });
     /* كشف النصوص الطويلة بمسك */
-    g.utils.toArray('.darkband p, .lede, .sub').forEach(function(p){
+    g.utils.toArray('.darkband p, .sub').forEach(function(p){
       p.classList.add('mask');
       g.to(p,{clipPath:'inset(0 0 0% 0)',duration:.9,ease:'power3.out',
         scrollTrigger:{trigger:p,start:'top 92%',once:true}});
@@ -205,8 +193,11 @@
     });
   },{threshold:0.15, rootMargin:'0px 0px -4% 0px'});
   els.forEach(function(e){ io.observe(e); });
-  // لو الـobserver ما اشتغلتش أصلًا (متصفح قديم/خطأ)، نكشف الكل بدل ما يفضل مخفي
-  setTimeout(function(){ if(!fired){ els.forEach(function(e){ e.classList.add('rv-in'); }); } },1600);
+  // أمان: أي عنصر لسه مخفي بعد ١.٢ ثانية يظهر مهما حصل
+  setTimeout(function(){ els.forEach(function(e){ e.classList.add('rv-in'); }); },1200);
+  window.addEventListener('load',function(){
+    setTimeout(function(){ els.forEach(function(e){ e.classList.add('rv-in'); }); },700);
+  });
 })();
 
 
