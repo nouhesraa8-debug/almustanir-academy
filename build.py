@@ -4,6 +4,7 @@ import json, shutil, pathlib, sys, re
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from content import SITE, MATNS, CATALOG, ARTICLES, SHARH, LIB_NAME, HIDDEN_CATS
 import sections
+import students as students_pages
 import qpages
 
 ROOT = pathlib.Path(__file__).parent
@@ -34,7 +35,7 @@ def divider():
 
 NAV = [("index.html", "الرئيسية"), ("mutoon/", "المتون"), ("books/", "الكتب"), ("quran/", "المصحف"), ("durus/", "الدروس"),
        ("board/", "السبورة"), ("videos/", "الحلقات"),
-       ("games/", "الألعاب"), ("mawdoo3/", "المقالات"), ("links/", "الروابط"),
+       ("games/", "الألعاب"), ("students/", "حسابي"), ("mawdoo3/", "المقالات"), ("links/", "الروابط"),
        ("about", "عن الأكاديمية")]
 
 def page(title, body, active="", desc="", rel="", extra_head="", extra_js="", rich=False, bodycls=""):
@@ -833,8 +834,6 @@ def main():
          "سبورة المستنير التفاعلية: عرض المتون والشرح المباشر."),
         ("videos/index.html", "الحلقات والفيديوهات", sections.videos_page(esc, to_ar), "الحلقات",
          "حلقات الأكاديمية ومنها سلسلة نبض الآية."),
-        ("games/index.html", "الاختبارات والألعاب", sections.games_page(esc), "الألعاب",
-         "ألعاب تعليمية في التجويد ومخارج الحروف."),
         ("books/index.html", "الكتب", books_body(), "الكتب",
          "المتون الكلاسيكية التي تُدرَّس في الأكاديمية، ومعها الشروح المتاحة لكل متن."),
         ("links/index.html", "روابط الأكاديمية", sections.links_page(esc, SITE), "الروابط",
@@ -843,6 +842,12 @@ def main():
     for path, title, body, nav_key, desc in pages:
         key = [h for h, t in NAV if t == nav_key]
         write(path, page(f"{title} — {SITE['name']}", body, active=key[0] if key else "", desc=desc, rel="../", rich=True))
+
+    # الألعاب التفاعلية وحساب الطالب (تتصل بباك-إند almustanir-api)
+    write("games/index.html", page(f"الاختبارات والألعاب — {SITE['name']}", students_pages.games_page(esc),
+          active="games/", desc="ألعاب تجويد بأسئلة تتغير كل جولة، والنتيجة بتتحفظ في حساب الطالب.", rel="../"))
+    write("students/index.html", page(f"حساب الطالب — {SITE['name']}", students_pages.students_page(esc),
+          active="students/", desc="حساب الطالب: تسجيل بالاسم والسن ورقم الموبايل، ودخول بكود، وحفظ التقدم.", rel="../"))
 
     # صفحات الشروح المحمّلة عندنا
     for mslug, rows in SHARH.items():
@@ -981,7 +986,7 @@ def main():
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: geolocation=(), microphone=(), camera=(), payment=()
   Cross-Origin-Opener-Policy: same-origin
-  Content-Security-Policy: default-src 'self'; img-src 'self' data: https://i.ytimg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; script-src 'self' 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'none'; object-src 'none'
+  Content-Security-Policy: default-src 'self'; img-src 'self' data: https://i.ytimg.com https://cdn.jsdelivr.net https://pagead2.googlesyndication.com https://*.googlesyndication.com https://*.doubleclick.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; script-src 'self' 'unsafe-inline' https://pagead2.googlesyndication.com https://*.googlesyndication.com https://*.google.com https://*.doubleclick.net; connect-src 'self' https://almustanir-api.mostanir.workers.dev https://pagead2.googlesyndication.com https://*.googlesyndication.com https://*.doubleclick.net; frame-src https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://www.google.com; frame-ancestors 'none'; base-uri 'self'; form-action 'none'; object-src 'none'
 
 /downloads/*
   Content-Disposition: inline
