@@ -4,6 +4,7 @@ import json, shutil, pathlib, sys, re
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from content import SITE, MATNS, CATALOG, ARTICLES, SHARH, LIB_NAME, HIDDEN_CATS
 import sections
+import qpages
 
 ROOT = pathlib.Path(__file__).parent
 PUB = ROOT / "public"
@@ -364,6 +365,21 @@ def quran_pages_links():
     return items
 
 
+def prov_head(cfg):
+    """بيانات الناشر والمصدر في رأس الصفحة (مش ظاهرة للزائر)."""
+    if not (cfg.get("publisher") or cfg.get("source")):
+        return ""
+    ld = {"@context": "https://schema.org", "@type": "Book",
+          "name": cfg["title"], "inLanguage": "ar", "numberOfPages": cfg["count"]}
+    if cfg.get("publisher"):
+        ld["publisher"] = {"@type": "Organization", "name": cfg["publisher"]}
+    if cfg.get("source"):
+        ld["isBasedOn"] = cfg["source"]
+    return (f'<meta name="dcterms.publisher" content="{esc(cfg.get("publisher",""))}">'
+            f'<meta name="dcterms.source" content="{esc(cfg.get("source",""))}">'
+            f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>')
+
+
 def pages_viewer(slug, cfg, path=None, img_prefix="../../matn-pages",
                  back_href="../mutoon/", back_label="المتون"):
     imgs = []
@@ -386,19 +402,7 @@ def pages_viewer(slug, cfg, path=None, img_prefix="../../matn-pages",
             f'<button class="btn ghost small" id="nx" type="button">التالي</button></div>'
             f'<div class="pgview">{"".join(imgs)}</div></div>')
     active = "quran/" if out.startswith("quran/") else "mutoon/"
-    prov = ""
-    if cfg.get("publisher") or cfg.get("source"):
-        import json as _json
-        ld = {"@context": "https://schema.org", "@type": "Book",
-              "name": cfg["title"], "inLanguage": "ar",
-              "numberOfPages": cfg["count"]}
-        if cfg.get("publisher"):
-            ld["publisher"] = {"@type": "Organization", "name": cfg["publisher"]}
-        if cfg.get("source"):
-            ld["isBasedOn"] = cfg["source"]
-        prov = (f'<meta name="dcterms.publisher" content="{esc(cfg.get("publisher",""))}">'
-                f'<meta name="dcterms.source" content="{esc(cfg.get("source",""))}">'
-                f'<script type="application/ld+json">{_json.dumps(ld, ensure_ascii=False)}</script>')
+    prov = prov_head(cfg)
     write(out, page(f'{cfg["short"]} — {SITE["name"]}', body, active=active,
           desc=f'{cfg["title"]} — {cfg["count"]} صفحة مصورة تُقرأ صفحة صفحة.',
           rel="../", extra_head=prov, extra_js=PAGER_JS, rich=True, bodycls="inner"))
@@ -722,8 +726,22 @@ def main():
                 if dd.exists():
                     shutil.rmtree(dd)
                 shutil.copytree(sd, dd)
-                pages_viewer(rw, cfg, f'quran/{rw}-pages.html',
-                             img_prefix='../matn-pages', back_href='../quran/', back_label='المصحف')
+            rows = json.loads((DATA / "quran-src-v10" / f"{rw}.json").read_text(encoding="utf-8"))
+            surahs, juzs, payload = qpages.text_index(rw, rows)
+            (PUB / "quran-text").mkdir(parents=True, exist_ok=True)
+            (PUB / "quran-text" / f"{rw}.json").write_text(payload, encoding="utf-8")
+            crumb = f'<a href="../quran/">المصحف</a> ← {esc(cfg["short"])}'
+            qbody = (f'<div class="phead"><div class="wrap">'
+                     f'<span class="kicker">{esc(cfg.get("kicker", "صفحات مصورة"))}</span>'
+                     f'<h1>{esc(cfg["title"])}</h1>'
+                     f'<p class="lede">{esc(cfg.get("note",""))}</p></div></div>'
+                     f'<div class="wrap" style="padding:0 0 10px"><div class="crumbs">{crumb}</div></div>'
+                     + qpages.body(rw, cfg, surahs, juzs))
+            write(f'quran/{rw}-pages.html', page(
+                f'{cfg["short"]} — {SITE["name"]}', qbody, active="quran/",
+                desc=f'{cfg["title"]} — {cfg["count"]} صفحة مصورة، تنقّل بالسورة والجزء ورقم الصفحة، وبحث في نص الرواية.',
+                rel="../", extra_head=prov_head(cfg) + qpages.CSS, extra_js=qpages.JS,
+                rich=True, bodycls="inner"))
 
     # صفحة المصحف: عرض بصفحات المصحف، كل رواية بتقسيمها
     qb = """<div class="phead"><div class="wrap">
