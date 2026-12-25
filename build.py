@@ -252,7 +252,7 @@ def books_body():
             f'<span class="kicker">المكتبة الكلاسيكية</span><h1>الكتب</h1>'
             f'<p class="lede">متون التجويد والحديث والنحو والعقيدة والسيرة التي تُدرَّس في الأكاديمية، '
             f'ومعها الشروح المتاحة لكل متن.</p></div></div>'
-            f'<div class="wrap" style="padding:34px 0 10px">{matn_cards()}{sharh_library()}'
+            f'<div class="wrap" style="padding:34px 0 10px">{matn_cards(rel="../mutoon/")}{sharh_library()}'
             f'<div class="note">المتون المعلَّمة بـ«قريبًا» لم يُضف نصها بعد، وتُضاف بنصوصها المعتمدة.</div>'
             f'</div>')
 
