@@ -174,7 +174,7 @@ function showTab(which){{
 
 let tgChoice = "";
 const TG_MSG = {{
-  yes: "افتح بوت المستنير على تلجرام (@AlMustaneerBot) واضغط Start وابعت رقم الموبايل اللي سجلت بيه، والكود هيوصلك عليه.",
+  yes: 'افتح بوت المستنير على تلجرام <bdi dir="ltr">@AlMustaneerBot</bdi> واضغط Start وابعت رقم الموبايل اللي سجلت بيه، والكود هيوصلك عليه.',
   no: "الكود هيوصلك من المعلمة على الواتساب."
 }};
 function setTg(v){{
@@ -183,7 +183,7 @@ function setTg(v){{
   y.setAttribute("aria-checked", v === "yes"); n.setAttribute("aria-checked", v === "no");
   y.classList.toggle("on", v === "yes"); n.classList.toggle("on", v === "no");
   const h = document.getElementById("tg-hint");
-  h.textContent = TG_MSG[v] || ""; h.style.display = v ? "block" : "none";
+  h.innerHTML = TG_MSG[v] || ""; h.style.display = v ? "block" : "none";
   try {{ localStorage.setItem("mtg", v); }} catch(e) {{}}
 }}
 
@@ -239,7 +239,7 @@ function openCode(hint){{
   document.getElementById("pane-log").style.display = "none";
   document.querySelector(".st-tabs").style.display = "none";
   document.getElementById("pane-code").style.display = "";
-  document.getElementById("code-hint").textContent = hint;
+  document.getElementById("code-hint").innerHTML = hint;
   const c = document.getElementById("c-code"); c.value = ""; c.focus();
   hideMsg(document.getElementById("c-msg"));
 }}
