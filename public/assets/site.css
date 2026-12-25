@@ -892,7 +892,8 @@ html.js .btn:active{transform:translateY(0) scale(.985);transition-duration:.09s
 @keyframes riseIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 
 /* أمان: كروت المتون/الأقسام ظاهرة دايمًا حتى لو نسخة قديمة من الصفحة لسه في الكاش */
-html.js .reveal.card, html.js .reveal.mitem, html.js .reveal.vcard,
-html.js .reveal.brow, html.js .reveal.lrow, html.js .reveal.shrow{
+html.js .reveal.card:not(:hover):not(:active), html.js .reveal.mitem:not(:hover):not(:active),
+html.js .reveal.vcard:not(:hover):not(:active), html.js .reveal.brow:not(:hover):not(:active),
+html.js .reveal.lrow:not(:hover):not(:active), html.js .reveal.shrow:not(:hover):not(:active){
   opacity:1!important;transform:none!important;
 }
