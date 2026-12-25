@@ -29,15 +29,39 @@
 <header class="site">
   <div class="wrap bar">
     <a class="brand" href="/">
-      <img src="/assets/logo.png" alt="شعار أكاديمية المستنير" width="44" height="44">
+      <img class="brand-logo" src="/assets/logo.png" alt="شعار أكاديمية المستنير" width="40" height="40">
+      <img class="brand-mark" src="/assets/wordmark.png" alt="" width="27" height="36" aria-hidden="true">
       <span>أكاديمية المستنير<small>لتحفيظ القرآن الكريم والعلوم الشرعية</small></span>
     </a>
     <input type="checkbox" id="navt" class="navt" aria-hidden="true">
     <label for="navt" class="burger" aria-label="فتح القائمة"><span></span><span></span><span></span></label>
     <nav class="main" aria-label="التنقل الرئيسي"><a href="/">الرئيسية</a><a href="/mutoon/">المتون</a><a href="/books/">الكتب</a><a href="/quran/">المصحف</a><a href="/durus/">الدروس</a><a href="/board/">السبورة</a><a href="/videos/">الحلقات</a><a href="/games/">الألعاب</a><a href="/students/">حسابي</a><a href="/mawdoo3/">المقالات</a><a href="/links/">الروابط</a><a href="/about">عن الأكاديمية</a></nav>
+    <a class="btn small acct-btn" id="acctBtn" href="/students/"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c0-4.1 3.4-7.5 7.5-7.5s7.5 3.4 7.5 7.5"/></svg><span class="acct-lg">تسجيل الدخول</span><span class="acct-sm">دخول</span></a>
     <a class="btn gold small board-btn" href="https://sb.mostanir.workers.dev" target="_blank" rel="noopener noreferrer">السبورة</a>
   </div>
 </header>
+
+<script>
+(function(){
+  var a=document.getElementById("acctBtn"); if(!a) return;
+  var lg=a.querySelector(".acct-lg"), sm=a.querySelector(".acct-sm");
+  function set(t){ if(lg) lg.textContent=t; if(sm) sm.textContent=t; }
+  var t=""; try{ t=localStorage.getItem("mtk")||""; }catch(e){}
+  if(!t) return;
+  set("حسابي"); a.className += " on";
+  var last=0; try{ last=+(sessionStorage.getItem("mtkok")||0); }catch(e){}
+  if(Date.now()-last < 600000) return;
+  try{
+    fetch("https://almustanir-api.mostanir.workers.dev/api/me", { headers: { authorization: "Bearer "+t } })
+      .then(function(r){
+        if(r.status===401){ try{ localStorage.removeItem("mtk"); sessionStorage.removeItem("mtkok"); }catch(e){} set("تسجيل الدخول"); a.className=a.className.replace(" on",""); }
+        else if(r.ok){ try{ sessionStorage.setItem("mtkok", String(Date.now())); }catch(e){} }
+      })
+      .catch(function(){});
+  }catch(e){}
+})();
+</script>
+
 <main id="main">
 <div class="wrap" style="padding:60px 0;text-align:center">
         <h1>الصفحة غير موجودة</h1>

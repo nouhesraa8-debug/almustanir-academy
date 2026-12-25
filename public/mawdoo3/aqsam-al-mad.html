@@ -29,15 +29,39 @@
 <header class="site">
   <div class="wrap bar">
     <a class="brand" href="../">
-      <img src="../assets/logo.png" alt="شعار أكاديمية المستنير" width="44" height="44">
+      <img class="brand-logo" src="../assets/logo.png" alt="شعار أكاديمية المستنير" width="40" height="40">
+      <img class="brand-mark" src="../assets/wordmark.png" alt="" width="27" height="36" aria-hidden="true">
       <span>أكاديمية المستنير<small>لتحفيظ القرآن الكريم والعلوم الشرعية</small></span>
     </a>
     <input type="checkbox" id="navt" class="navt" aria-hidden="true">
     <label for="navt" class="burger" aria-label="فتح القائمة"><span></span><span></span><span></span></label>
     <nav class="main" aria-label="التنقل الرئيسي"><a href="../">الرئيسية</a><a href="../mutoon/">المتون</a><a href="../books/">الكتب</a><a href="../quran/">المصحف</a><a href="../durus/">الدروس</a><a href="../board/">السبورة</a><a href="../videos/">الحلقات</a><a href="../games/">الألعاب</a><a href="../students/">حسابي</a><a href="../mawdoo3/" aria-current="page">المقالات</a><a href="../links/">الروابط</a><a href="../about">عن الأكاديمية</a></nav>
+    <a class="btn small acct-btn" id="acctBtn" href="../students/"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c0-4.1 3.4-7.5 7.5-7.5s7.5 3.4 7.5 7.5"/></svg><span class="acct-lg">تسجيل الدخول</span><span class="acct-sm">دخول</span></a>
     <a class="btn gold small board-btn" href="https://sb.mostanir.workers.dev" target="_blank" rel="noopener noreferrer">السبورة</a>
   </div>
 </header>
+
+<script>
+(function(){
+  var a=document.getElementById("acctBtn"); if(!a) return;
+  var lg=a.querySelector(".acct-lg"), sm=a.querySelector(".acct-sm");
+  function set(t){ if(lg) lg.textContent=t; if(sm) sm.textContent=t; }
+  var t=""; try{ t=localStorage.getItem("mtk")||""; }catch(e){}
+  if(!t) return;
+  set("حسابي"); a.className += " on";
+  var last=0; try{ last=+(sessionStorage.getItem("mtkok")||0); }catch(e){}
+  if(Date.now()-last < 600000) return;
+  try{
+    fetch("https://almustanir-api.mostanir.workers.dev/api/me", { headers: { authorization: "Bearer "+t } })
+      .then(function(r){
+        if(r.status===401){ try{ localStorage.removeItem("mtk"); sessionStorage.removeItem("mtkok"); }catch(e){} set("تسجيل الدخول"); a.className=a.className.replace(" on",""); }
+        else if(r.ok){ try{ sessionStorage.setItem("mtkok", String(Date.now())); }catch(e){} }
+      })
+      .catch(function(){});
+  }catch(e){}
+})();
+</script>
+
 <main id="main">
 <div class="wrap prose"><div class="crumbs" style="margin-bottom:10px"><a href="../mawdoo3/">المواضيع</a> ← أقسام المد وأحكامه</div><h1>أقسام المد وأحكامه</h1><p>ختم الجمزوري منظومته بباب المدود. فبدأ بتقسيم المد إلى أصلي وفرعي، وبيّن أن الأصلي هو الطبيعي الذي لا يتوقف على سبب، ثم ذكر حروف المد الثلاثة وشروطها، ثم انتقل إلى أحكام المد الثلاثة: الوجوب والجواز واللزوم.</p><p>وهذا الدرس يعرض الأبيات من أول باب المد إلى آخر الكلام على المد الواجب والجائز، ويبقى المد اللازم وتفصيل أقسامه في الدرس التالي.</p><h2>المد الأصلي (الطبيعي)</h2><p>تعريف المد الطبيعي وأنه لا يتوقف على سبب، وأن حروف المد ثلاثة.</p><div class="quote">وَالمَدُّ أَصْلِىُّ وَ فَرْعِىٌّ لَهُ<br>وَسَمِّ أَوَّلاً طَبِيعِيّاً وَهُو<span class="ref">تحفة الأطفال — البيت ٣٥</span></div><div class="quote">مَالاَ تَوَقُّفٌ لَهُ عَلى سَبَبْ<br>وَلابِدُونِهِ الْحُروفُ تُجْتَلَبْ<span class="ref">تحفة الأطفال — البيت ٣٦</span></div><div class="quote">بلْ أَىُّ حَرْفٍ غَيْرِ هَمْزٍ أَوْ سُكُونْ<br>جَا بَعْدَ مَدٍّ فَالطَّبِيِعىَّ يَكُونْ<span class="ref">تحفة الأطفال — البيت ٣٧</span></div><h2>شروط حروف المد واللين</h2><p>شروط كل حرف: الكسر قبل الياء، والضم قبل الواو، والفتح قبل الألف، ثم حروف اللين.</p><div class="quote">وَالآخَرُ الْفَرْعِىُّ مَوْقُوفٌ عَلى<br>سَبَبْ كَهَمْزٍ أَوْ سُكُونٍ مُسْجَلاً<span class="ref">تحفة الأطفال — البيت ٣٨</span></div><div class="quote">حُرُوفُهُ ثَلاَثَةٌ فَعِيهَا<br>في لَفْظِ وَاىٍ وَهْىَ فى نُوحِيهَا<span class="ref">تحفة الأطفال — البيت ٣٩</span></div><div class="quote">وَالكَسْرُ قَبْلَ الْيَا وَقَبْلَ الْواوِ ضَمْ<br>شَرْطٌ وَفَتْحٌ قَبْلَ أَلْفٍ يُلْتَزَمْ<span class="ref">تحفة الأطفال — البيت ٤٠</span></div><div class="quote">وَاللِّينُ مِنْهَا الْيَا وَوَاوٌ سُكِنَا<br>إِنِ انْفِتَاحٌ قَبْلَ كُلٍّ أُعْلِنَا<span class="ref">تحفة الأطفال — البيت ٤١</span></div><h2>أحكام المد الثلاثة</h2><p>الوجوب والجواز واللزوم، وتفصيل المتصل والمنفصل والعارض للوقف والبدل.</p><div class="quote">لِلْمَدِّ أَحْكَامٌ ثَلاَثَةٌ تَدُومْ<br>وَهْيَ الْوُجُوبُ وَالْجَوَازُ وَاللُّزُومْ<span class="ref">تحفة الأطفال — البيت ٤٢</span></div><div class="quote">فَوَاجِبٌ إِنْ جَاءَ هَمْزٌ بَعْدَ مَدْ<br>فِي كِلْمَةٍ وَذَا بِمُتَّصْلْ يُعَدْ<span class="ref">تحفة الأطفال — البيت ٤٣</span></div><div class="quote">وَجَائزٌ مَدٌ وَقَصْرٌ إِنْ فُصِل<br>كُلٌّ بِكِلْمَةٍ وَهَذَا المُنْفَصِلْ<span class="ref">تحفة الأطفال — البيت ٤٤</span></div><div class="quote">وَمِثْلُ ذَا إِنْ عَرَضَ السُّكُونُ<br>وَقْفَاً كَتَعْلَمُونَ نَسْتَعِينُ<span class="ref">تحفة الأطفال — البيت ٤٥</span></div><div class="quote">أَوْ قُدِّمَ الْهَمْزُ عَلَى المَدِّ وَذَا<br>بَدَلْ كَآمَنُوا وَإِيَماناً خُذَا<span class="ref">تحفة الأطفال — البيت ٤٦</span></div><div class="quote">وَلاَزِمٌ إِنِ السُّكُونُ أُصِّلاَ<br>وَصْلاَ وَوَقْفاً بَعْدَ مَدٍّ طُوّلاَ<span class="ref">تحفة الأطفال — البيت ٤٧</span></div><p style="margin-top:26px"><a class="btn ghost" href="../mutoon/tuhfat-al-atfal">اقرأ المتن كاملًا: تحفة الأطفال</a></p></div>
 </main>

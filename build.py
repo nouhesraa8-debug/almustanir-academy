@@ -77,15 +77,18 @@ def page(title, body, active="", desc="", rel="", extra_head="", extra_js="", ri
 <header class="site">
   <div class="wrap bar">
     <a class="brand" href="{rel}">
-      <img src="{rel}assets/logo.png" alt="شعار أكاديمية المستنير" width="44" height="44">
+      <img class="brand-logo" src="{rel}assets/logo.png" alt="شعار أكاديمية المستنير" width="40" height="40">
+      <img class="brand-mark" src="{rel}assets/wordmark.png" alt="" width="27" height="36" aria-hidden="true">
       <span>أكاديمية المستنير<small>لتحفيظ القرآن الكريم والعلوم الشرعية</small></span>
     </a>
     <input type="checkbox" id="navt" class="navt" aria-hidden="true">
     <label for="navt" class="burger" aria-label="فتح القائمة"><span></span><span></span><span></span></label>
     <nav class="main" aria-label="التنقل الرئيسي">{nav}</nav>
+    <a class="btn small acct-btn" id="acctBtn" href="{rel}students/"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c0-4.1 3.4-7.5 7.5-7.5s7.5 3.4 7.5 7.5"/></svg><span class="acct-lg">تسجيل الدخول</span><span class="acct-sm">دخول</span></a>
     <a class="btn gold small board-btn" href="{SITE['board']}" target="_blank" rel="noopener">السبورة</a>
   </div>
 </header>
+{ACCT_JS}
 <main id="main">
 {body}
 </main>
@@ -432,6 +435,29 @@ def about_block(d):
     return (f'<details class="about" open><summary>عن المتن والناظم</summary>'
             f'<div class="about-body">{paras}{src}</div></details>')
 
+
+ACCT_JS = """
+<script>
+(function(){
+  var a=document.getElementById("acctBtn"); if(!a) return;
+  var lg=a.querySelector(".acct-lg"), sm=a.querySelector(".acct-sm");
+  function set(t){ if(lg) lg.textContent=t; if(sm) sm.textContent=t; }
+  var t=""; try{ t=localStorage.getItem("mtk")||""; }catch(e){}
+  if(!t) return;
+  set("حسابي"); a.className += " on";
+  var last=0; try{ last=+(sessionStorage.getItem("mtkok")||0); }catch(e){}
+  if(Date.now()-last < 600000) return;
+  try{
+    fetch("https://almustanir-api.mostanir.workers.dev/api/me", { headers: { authorization: "Bearer "+t } })
+      .then(function(r){
+        if(r.status===401){ try{ localStorage.removeItem("mtk"); sessionStorage.removeItem("mtkok"); }catch(e){} set("تسجيل الدخول"); a.className=a.className.replace(" on",""); }
+        else if(r.ok){ try{ sessionStorage.setItem("mtkok", String(Date.now())); }catch(e){} }
+      })
+      .catch(function(){});
+  }catch(e){}
+})();
+</script>
+"""
 
 MOTION_JS = """
 <script>
