@@ -964,3 +964,10 @@ html.rv .rv-i.rv-in.btn:active{transform:scale(.95)}
 /* سطر الموافقة في نموذج التسجيل */
 .st-consent{margin-top:6px;font-size:13px}
 .st-consent a{color:var(--green);text-decoration:underline}
+
+/* سؤال تلجرام في نموذج التسجيل */
+.st-tg{margin:2px 0 4px}
+.st-tg-opts{display:flex;gap:8px;margin-top:6px}
+.st-tg-opt{flex:1;font:inherit;font-weight:700;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--green);cursor:pointer;transition:background .18s,border-color .18s,color .18s}
+.st-tg-opt.on{background:var(--green);border-color:var(--green);color:#fff}
+.st-tg-hint{margin:8px 0 0;font-size:13.5px;color:var(--muted);line-height:1.7}

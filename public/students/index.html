@@ -93,7 +93,7 @@
 
 <div class="st"><div class="st-wrap">
   <h1>حساب الطالب</h1>
-  <p class="lede">سجّل مرة واحدة بالاسم والسن ورقم الموبايل، وبعد كده تدخل بكود بيوصلك على الموبايل. تقدّمك ونتايج الألعاب بتتحفظ معاك.</p>
+  <p class="lede">سجّل مرة واحدة بالاسم والسن ورقم الموبايل، وبعد كده تدخل بكود بيتبعت على بوت المستنير في تلجرام، وهيوصلك من المعلمة على الواتساب. تقدّمك ونتايج الألعاب بتتحفظ معاك.</p>
 
   <div id="guest">
     <div class="st-tabs" role="tablist">
@@ -109,6 +109,14 @@
         <input class="st-input" id="r-age" inputmode="numeric" autocomplete="off" placeholder="مثال: 12">
         <label class="st-lab" for="r-phone">رقم الموبايل</label>
         <input class="st-input" id="r-phone" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx">
+        <div class="st-tg">
+          <span class="st-lab">هل عندك تلجرام؟</span>
+          <div class="st-tg-opts" role="radiogroup" aria-label="هل عندك تلجرام؟">
+            <button type="button" class="st-tg-opt" id="tg-yes" role="radio" aria-checked="false" onclick="setTg('yes')">أيوه</button>
+            <button type="button" class="st-tg-opt" id="tg-no" role="radio" aria-checked="false" onclick="setTg('no')">لأ</button>
+          </div>
+          <p class="st-tg-hint" id="tg-hint" style="display:none"></p>
+        </div>
         <button class="st-btn" id="r-go" onclick="doRegister()">إنشاء الحساب</button>
         <div class="st-msg" id="r-msg"></div>
         <p class="st-note">مش بنطلب إيميل ولا باسورد. البيانات اللي عندنا: الاسم والسن ورقم الموبايل بس.</p>
@@ -127,7 +135,7 @@
 
     <div class="st-card" id="pane-code" style="display:none;margin-top:14px">
       <div class="st-form">
-        <p class="st-note" id="code-hint">الكود وصلك على الموبايل.</p>
+        <p class="st-note" id="code-hint">الكود اتبعت على بوت المستنير في تلجرام — هيوصلك من المعلمة على الواتساب.</p>
         <h3 style="margin:0 0 4px;font-size:18px;color:var(--green)">اكتب كود الدخول هنا</h3>
         <label class="st-lab" for="c-code">كود الدخول (٦ أرقام)</label>
         <input class="st-input" id="c-code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="------"
@@ -185,12 +193,28 @@ const GAME_NAMES = {
   "waqf": "الوقف والابتداء", "lam": "لام التعريف", "qalqala": "القلقلة والغنة"
 };
 let pending = { phone: "", mode: "" };
+try { const _tg = localStorage.getItem("mtg"); if (_tg === "yes" || _tg === "no") setTg(_tg); } catch(e) {}
 
 function showTab(which){
   document.getElementById("tab-reg").setAttribute("aria-selected", which === "reg");
   document.getElementById("tab-log").setAttribute("aria-selected", which === "log");
   document.getElementById("pane-reg").style.display = which === "reg" ? "" : "none";
   document.getElementById("pane-log").style.display = which === "log" ? "" : "none";
+}
+
+let tgChoice = "";
+const TG_MSG = {
+  yes: "افتح بوت المستنير على تلجرام (@AlMustaneerBot) واضغط Start، والكود هيوصلك عليه.",
+  no: "الكود هيوصلك من المعلمة على الواتساب."
+};
+function setTg(v){
+  tgChoice = v;
+  const y = document.getElementById("tg-yes"), n = document.getElementById("tg-no");
+  y.setAttribute("aria-checked", v === "yes"); n.setAttribute("aria-checked", v === "no");
+  y.classList.toggle("on", v === "yes"); n.classList.toggle("on", v === "no");
+  const h = document.getElementById("tg-hint");
+  h.textContent = TG_MSG[v] || ""; h.style.display = v ? "block" : "none";
+  try { localStorage.setItem("mtg", v); } catch(e) {}
 }
 
 async function doRegister(){
@@ -200,8 +224,9 @@ async function doRegister(){
   const age = document.getElementById("r-age").value.trim();
   const phone = document.getElementById("r-phone").value.trim();
   if (!name || !age || !phone) return msg(m, "كمّل البيانات التلاتة.");
+  if (!tgChoice) return msg(m, "قولّي الأول: هل عندك تلجرام؟ اختاري أيوه أو لأ.");
   const b = document.getElementById("r-go"); b.disabled = true; b.textContent = "لحظة…";
-  const r = await call("/api/register", { method: "POST", body: { name: name, age: age, phone: phone } });
+  const r = await call("/api/register", { method: "POST", body: { name: name, age: age, phone: phone, telegram: tgChoice === "yes" } });
   b.disabled = false; b.textContent = "إنشاء الحساب";
   if (!r.ok) return msg(m, r.d.error || "حصلت مشكلة، جرّب تاني.");
   pending = { phone: phone, mode: "reg" };
@@ -231,8 +256,12 @@ async function doLogin(){
 }
 
 function deliveryHint(sent){
-  if (sent && sent.delivered) return "الكود اتبعت على الموبايل.";
-  return "الكود اتبعت للمعلمة، وهي هتبعتهولك على الواتساب في دقايق.";
+  try {
+    const v = localStorage.getItem("mtg");
+    if (v === "yes") return TG_MSG.yes;
+    if (v === "no") return TG_MSG.no;
+  } catch(e) {}
+  return "الكود اتبعت على بوت المستنير في تلجرام — هيوصلك من المعلمة على الواتساب.";
 }
 
 function openCode(hint){

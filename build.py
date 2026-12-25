@@ -860,29 +860,41 @@ def main():
 
     # عن الأكاديمية
     ab = json.loads((DATA / "about.json").read_text(encoding="utf-8"))
-    goals = "".join(f'<li><strong>{esc(t)}:</strong> {esc(x)}</li>' for t, x in ab["goals"])
+    vals = "".join(
+        f'<div class="card"><h3>{esc(t)}</h3><p>{esc(d)}</p></div>' for t, d in ab["values"])
+    progs = "".join(
+        f'<div class="card"><h3>{esc(t)}</h3><p>{esc(d)}</p></div>' for t, d in ab["programs"])
     about = f"""<div class="wrap" style="padding:var(--s4) 0 var(--s1)">
-      <h1>عن الأكاديمية</h1>
+      <span class="kicker">عن الأكاديمية</span>
+      <h1>{esc(ab["h1"])}</h1>
       <p class="lede">{esc(ab["definition"])}</p>
-      <div class="prose">
-        <h2>{esc(ab["mission_title"])}</h2>
-        <p>{esc(ab["mission_lead"])}</p>
+
+      <div class="prose" style="margin-top:var(--s3)">
+        <h2>الرؤية</h2>
+        <p>{esc(ab["vision"])}</p>
+        <h2>الرسالة</h2>
+        <p>{esc(ab["mission"])}</p>
       </div>
-      <details class="acc" name="about" open>
-        <summary><span>{esc(ab["goals_lead"])}</span></summary>
-        <div class="acc-body"><div><ol class="goals">{goals}</ol></div></div>
-      </details>
+
+      <h2 style="font-size:22px;margin:var(--s4) 0 14px">قيمنا</h2>
+      <div class="cards">{vals}</div>
+
+      <h2 style="font-size:22px;margin:var(--s4) 0 14px">ما تقدّمه الأكاديمية</h2>
+      <div class="cards">{progs}</div>
+
       <figure class="about-fig"><img src="assets/about-card.png" alt="أكاديمية المستنير لتحفيظ القرآن الكريم" width="700" height="700" loading="lazy"></figure>
-      <details class="acc" name="about">
-        <summary><span>مكتبة المتون في الموقع</span></summary>
-        <div class="acc-body"><div class="mutoon-note">
-          <p>{esc(ab["mutoon_line"])}</p>
+
+      <div class="wrap" style="padding:0">
+        <p style="font-size:18px;line-height:1.9;margin:var(--s3) 0 16px">{esc(ab["cta"])}</p>
+        <p style="display:flex;gap:10px;flex-wrap:wrap">
           <a class="btn gold" href="mutoon/">تصفّح المتون</a>
-        </div></div>
-      </details>
+          <a class="btn ghost" href="durus/">الدروس والدورات</a>
+          <a class="btn ghost" href="contact">تواصل معنا</a>
+        </p>
+      </div>
     </div>"""
     write("about.html", page(f"عن الأكاديمية — {SITE['name']}", about, active="about.html",
-          desc="تعريف بأكاديمية المستنير ورؤيتها ورسالتها ومنهجها في المحتوى.", rich=True))
+          desc=esc(ab["definition"])[:150], rich=True))
     contact = f"""<div class="wrap prose"><h1>تواصل</h1>
       <p>للتواصل مع الأكاديمية: قناة تليجرام هي القناة الرسمية للمنشورات والاستفسارات، وحساب واتساب الأكاديمية قيد التجهيز وسيُعلن رقمه هنا.</p>
       <div class="contact-ch">
