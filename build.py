@@ -78,7 +78,6 @@ def page(title, body, active="", desc="", rel="", extra_head="", extra_js="", ri
   <div class="wrap bar">
     <a class="brand" href="{rel}">
       <img class="brand-logo" src="{rel}assets/logo.png" alt="شعار أكاديمية المستنير" width="40" height="40">
-      <img class="brand-mark" src="{rel}assets/wordmark.png" alt="" width="27" height="36" aria-hidden="true">
       <span>أكاديمية المستنير<small>لتحفيظ القرآن الكريم والعلوم الشرعية</small></span>
     </a>
     <input type="checkbox" id="navt" class="navt" aria-hidden="true">
