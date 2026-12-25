@@ -128,8 +128,10 @@
     <div class="st-card" id="pane-code" style="display:none;margin-top:14px">
       <div class="st-form">
         <p class="st-note" id="code-hint">الكود وصلك على الموبايل.</p>
-        <label class="st-lab" for="c-code">كود الدخول (6 أرقام)</label>
-        <input class="st-input" id="c-code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="------">
+        <h3 style="margin:0 0 4px;font-size:18px;color:var(--green)">اكتب كود الدخول هنا</h3>
+        <label class="st-lab" for="c-code">كود الدخول (٦ أرقام)</label>
+        <input class="st-input" id="c-code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="------"
+               oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,6); if(this.value.length===6) doVerify();">
         <button class="st-btn" id="c-go" onclick="doVerify()">تأكيد الدخول</button>
         <div class="st-msg" id="c-msg"></div>
         <button class="st-btn ghost" onclick="resend()" style="justify-self:start">ابعت الكود تاني</button>
@@ -214,7 +216,16 @@ async function doLogin(){
   const b = document.getElementById("l-go"); b.disabled = true; b.textContent = "لحظة…";
   const r = await call("/api/otp", { method: "POST", body: { phone: phone } });
   b.disabled = false; b.textContent = "ابعت الكود";
-  if (!r.ok) return msg(m, r.d.error || "حصلت مشكلة، جرّب تاني.");
+  if (!r.ok) {
+    if (r.status === 404) {
+      msg(m, "الرقم ده مش مسجل عندنا. حوّلك على «حساب جديد» — اكتب اسمك وسنك واضغط إنشاء الحساب.");
+      const rf = document.getElementById("r-phone");
+      if (rf) rf.value = phone;
+      setTimeout(function(){ showTab("reg"); }, 900);
+      return;
+    }
+    return msg(m, r.d.error || "حصلت مشكلة، جرّب تاني.");
+  }
   pending = { phone: phone, mode: "log" };
   openCode(deliveryHint(r.d.sent));
 }

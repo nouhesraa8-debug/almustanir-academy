@@ -118,8 +118,10 @@ def students_page(esc):
     <div class="st-card" id="pane-code" style="display:none;margin-top:14px">
       <div class="st-form">
         <p class="st-note" id="code-hint">الكود وصلك على الموبايل.</p>
-        <label class="st-lab" for="c-code">كود الدخول (6 أرقام)</label>
-        <input class="st-input" id="c-code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="------">
+        <h3 style="margin:0 0 4px;font-size:18px;color:var(--green)">اكتب كود الدخول هنا</h3>
+        <label class="st-lab" for="c-code">كود الدخول (٦ أرقام)</label>
+        <input class="st-input" id="c-code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="------"
+               oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,6); if(this.value.length===6) doVerify();">
         <button class="st-btn" id="c-go" onclick="doVerify()">تأكيد الدخول</button>
         <div class="st-msg" id="c-msg"></div>
         <button class="st-btn ghost" onclick="resend()" style="justify-self:start">ابعت الكود تاني</button>
@@ -184,7 +186,16 @@ async function doLogin(){{
   const b = document.getElementById("l-go"); b.disabled = true; b.textContent = "لحظة…";
   const r = await call("/api/otp", {{ method: "POST", body: {{ phone: phone }} }});
   b.disabled = false; b.textContent = "ابعت الكود";
-  if (!r.ok) return msg(m, r.d.error || "حصلت مشكلة، جرّب تاني.");
+  if (!r.ok) {{
+    if (r.status === 404) {{
+      msg(m, "الرقم ده مش مسجل عندنا. حوّلك على «حساب جديد» — اكتب اسمك وسنك واضغط إنشاء الحساب.");
+      const rf = document.getElementById("r-phone");
+      if (rf) rf.value = phone;
+      setTimeout(function(){{ showTab("reg"); }}, 900);
+      return;
+    }}
+    return msg(m, r.d.error || "حصلت مشكلة، جرّب تاني.");
+  }}
   pending = {{ phone: phone, mode: "log" }};
   openCode(deliveryHint(r.d.sent));
 }}
@@ -339,12 +350,24 @@ async function startGame(id, title){{
   document.getElementById("q-opts").innerHTML = "";
   document.getElementById("q-why").style.display = "none";
   document.getElementById("q-next").style.display = "none";
-  const r = await call("/api/questions?game=" + encodeURIComponent(id) + "&n=10");
+  const r = await call("/api/questions?game=" + encodeURIComponent(id) + "&n=50");
   if (!r.ok || !r.d.questions || !r.d.questions.length) {{
     document.getElementById("q-text").textContent = "مش قادرين نجيب الأسئلة دلوقتي. جرّب تاني بعد شوية.";
     return;
   }}
-  S.qs = r.d.questions;
+  // بنشيل أي سؤال متكرر بالنص، وبعدين نستبعد أسئلة الجولة اللي فاتت لنفس اللعبة
+  const seen = {{}}; const uniq = [];
+  r.d.questions.forEach(function(q){{ if (!seen[q.q]) {{ seen[q.q] = 1; uniq.push(q); }} }});
+  let last = [];
+  try {{ last = JSON.parse(localStorage.getItem("lastq:" + id) || "[]"); }} catch(e) {{ last = []; }}
+  let fresh = uniq.filter(function(q){{ return last.indexOf(q.q) === -1; }});
+  if (fresh.length < 10) fresh = uniq;
+  for (let i = fresh.length - 1; i > 0; i--) {{
+    const j = Math.floor(Math.random() * (i + 1));
+    const t = fresh[i]; fresh[i] = fresh[j]; fresh[j] = t;
+  }}
+  S.qs = fresh.slice(0, 10);
+  try {{ localStorage.setItem("lastq:" + id, JSON.stringify(S.qs.map(function(q){{ return q.q; }}))); }} catch(e) {{}}
   renderQ();
 }}
 

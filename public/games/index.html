@@ -166,12 +166,24 @@ async function startGame(id, title){
   document.getElementById("q-opts").innerHTML = "";
   document.getElementById("q-why").style.display = "none";
   document.getElementById("q-next").style.display = "none";
-  const r = await call("/api/questions?game=" + encodeURIComponent(id) + "&n=10");
+  const r = await call("/api/questions?game=" + encodeURIComponent(id) + "&n=50");
   if (!r.ok || !r.d.questions || !r.d.questions.length) {
     document.getElementById("q-text").textContent = "مش قادرين نجيب الأسئلة دلوقتي. جرّب تاني بعد شوية.";
     return;
   }
-  S.qs = r.d.questions;
+  // بنشيل أي سؤال متكرر بالنص، وبعدين نستبعد أسئلة الجولة اللي فاتت لنفس اللعبة
+  const seen = {}; const uniq = [];
+  r.d.questions.forEach(function(q){ if (!seen[q.q]) { seen[q.q] = 1; uniq.push(q); } });
+  let last = [];
+  try { last = JSON.parse(localStorage.getItem("lastq:" + id) || "[]"); } catch(e) { last = []; }
+  let fresh = uniq.filter(function(q){ return last.indexOf(q.q) === -1; });
+  if (fresh.length < 10) fresh = uniq;
+  for (let i = fresh.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const t = fresh[i]; fresh[i] = fresh[j]; fresh[j] = t;
+  }
+  S.qs = fresh.slice(0, 10);
+  try { localStorage.setItem("lastq:" + id, JSON.stringify(S.qs.map(function(q){ return q.q; }))); } catch(e) {}
   renderQ();
 }
 
