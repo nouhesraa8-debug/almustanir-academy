@@ -234,3 +234,32 @@
     if(el) release(el);
   },{passive:true});
 })();
+
+
+/* ===== مؤشر متحرك بين تابي الهيرو ===== */
+(function(){
+  var box=document.getElementById('heroTabs');
+  if(!box) return;
+  var ind=box.querySelector('.tab-ind');
+  var tabs=[].slice.call(box.querySelectorAll('.tab-btn'));
+  if(!ind||tabs.length<2) return;
+  function place(el,animate){
+    var br=box.getBoundingClientRect(), r=el.getBoundingClientRect();
+    var left=r.left-br.left+box.scrollLeft, w=r.width;
+    if(!animate) ind.style.transition='none';
+    ind.style.width=w+'px';
+    ind.style.transform='translateX('+left+'px)';
+    if(!animate){ void ind.offsetWidth; ind.style.transition=''; }
+    ind.style.opacity='1';
+    tabs.forEach(function(t){ t.classList.toggle('is-on', t===el); });
+  }
+  var first=tabs[0];
+  requestAnimationFrame(function(){ box.classList.add('ready'); place(first,false); setTimeout(function(){ place(first,false); },60); });
+  tabs.forEach(function(t){
+    t.addEventListener('mouseenter',function(){ place(t,true); });
+    t.addEventListener('focus',function(){ place(t,true); });
+    t.addEventListener('touchstart',function(){ place(t,true); },{passive:true});
+  });
+  box.addEventListener('mouseleave',function(){ place(first,true); });
+  window.addEventListener('resize',function(){ place(box.querySelector('.tab-btn.is-on')||first,false); });
+})();

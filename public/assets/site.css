@@ -909,3 +909,44 @@ html.rv .rv-i.rv-in.btn:active{transform:scale(.95)}
   transition-duration:.09s!important;
 }
 .btn.press{transform:scale(.95)!important;transition-duration:.09s!important}
+
+/* ===== مؤشر متحرك بين تابي الهيرو ===== */
+.hero-tabs{position:relative;padding-bottom:12px}
+.hero-tabs .tab-ind{
+  position:absolute;bottom:0;left:0;right:auto;height:3px;border-radius:3px;background:#e0b44a;
+  width:0;transform:translateX(0);opacity:0;
+  transition:transform .32s cubic-bezier(.22,.61,.36,1), width .32s cubic-bezier(.22,.61,.36,1), opacity .2s;
+  box-shadow:0 0 0 1px rgba(224,180,74,.25);
+}
+.hero-tabs.ready .tab-ind{opacity:1}
+.hero-tabs .tab-btn{position:relative;z-index:1}
+
+/* ===== حركة سينمائية لأقسام الرئيسية: كل بطاقة بأسلوب مختلف ===== */
+@media (prefers-reduced-motion: no-preference){
+  html.rv .cards > .rv-i{
+    opacity:0;
+    transition:opacity .42s ease, transform .5s cubic-bezier(.22,.61,.36,1);
+    will-change:opacity,transform;
+  }
+  /* ١ المتون العلمية: Fade In Up + تكبير خفيف */
+  html.rv .cards > .rv-i:nth-child(1){transform:translateY(26px) scale(.97)}
+  /* ٢ الدروس والدورات: Slide In + Fade */
+  html.rv .cards > .rv-i:nth-child(2){transform:translateX(30px)}
+  /* ٣ سبورة المستنير: Scale In + Fade مع إحساس بالارتفاع */
+  html.rv .cards > .rv-i:nth-child(3){transform:translateY(16px) scale(.94)}
+  html.rv .cards > .rv-i:nth-child(n+4){transform:translateY(22px)}
+  html.rv .cards > .rv-i.rv-in{opacity:1;transform:none}
+
+  /* تتابع داخلي: العنوان ثم الوصف ثم الزر */
+  html.rv .cards > .rv-i > *{
+    opacity:0;transform:translateY(8px);
+    transition:opacity .34s ease, transform .34s cubic-bezier(.22,.61,.36,1);
+  }
+  html.rv .cards > .rv-i.rv-in > *{opacity:1;transform:none}
+  html.rv .cards > .rv-i.rv-in > *:nth-child(2){transition-delay:.09s}
+  html.rv .cards > .rv-i.rv-in > *:nth-child(3){transition-delay:.18s}
+  html.rv .cards > .rv-i.rv-in > *:nth-child(n+4){transition-delay:.26s}
+}
+@media (prefers-reduced-motion: reduce){
+  html.rv .cards > .rv-i, html.rv .cards > .rv-i > *{opacity:1!important;transform:none!important}
+}

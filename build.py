@@ -595,9 +595,10 @@ def main():
           <span class="kicker">متون · دروس · سبورة · حلقات</span>
           <h1>{SITE['full']}</h1>
           <p class="lede">منصة تعليمية تجمع حفظ كتاب الله إلى دراسة المتون العلمية، على ترتيب يبدأ من أول متن وينتهي بإتمامه. تُعرض المتون بنصوصها المرقّمة، ومع كل متن نبذة عن ناظمه وشروحه المعتمدة، ليعرف الطالب ما يقرأ ولماذا يقرأه. ومع الحفظ دروس ودورات مختصرة تشرح المسائل قبل حفظها، وسبورة تفاعلية للحصص المباشرة، وحلقات مرئية تُنشر على قناة الأكاديمية.</p>
-          <div class="hero-actions">
-            <a class="btn gold" href="mutoon/">تصفّح المتون</a>
-            <a class="btn ghost" href="durus/">الدروس والدورات</a>
+          <div class="hero-actions hero-tabs" id="heroTabs">
+            <a class="btn gold tab-btn is-on" href="mutoon/">تصفّح المتون</a>
+            <a class="btn ghost tab-btn" href="durus/">الدروس والدورات</a>
+            <span class="tab-ind" aria-hidden="true"></span>
           </div>
         </div>
         <div class="hero-emblem">
