@@ -69,6 +69,7 @@ def page(title, body, active="", desc="", rel="", extra_head="", extra_js="", ri
 <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@400;600;700;800;900&family=Noto+Naskh+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
 <script>document.documentElement.className+=" js";</script>
 <link rel="stylesheet" href="{rel}assets/site.css">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6313865773401243" crossorigin="anonymous"></script>
 {extra_head}</head>
 <body class="{bodycls}">
 <a class="skip" href="#main">تخطَّ إلى المحتوى</a>
@@ -980,7 +981,8 @@ def main():
     (PUB / "_redirects").write_text("\n".join(red) + "\n", encoding="utf-8")
     (PUB / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {BASE}/sitemap.xml\n", encoding="utf-8")
     # ads.txt: بيفضل فاضي لحد ما يتحط معرّف ناشر أدسنس المعتمد.
-    (PUB / "ads.txt").write_text("# Google AdSense: publisher ID pending\n", encoding="utf-8")
+    (PUB / "ads.txt").write_text(
+        "google.com, pub-6313865773401243, DIRECT, f08c47fec0942fa0\n", encoding="utf-8")
     write("404.html", page("الصفحة غير موجودة — " + SITE["name"],
         """<div class="wrap" style="padding:60px 0;text-align:center">
         <h1>الصفحة غير موجودة</h1>
