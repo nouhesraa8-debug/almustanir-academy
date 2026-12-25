@@ -764,6 +764,7 @@ def main():
         </div>
       </div>
       </div>"""
+    qb = qb.replace("{quran_pages_links()}", quran_pages_links())
     write("quran/index.html", page(f"المصحف — {SITE['name']}", qb, active="quran/",
           desc="صفحات المصحف كاملة بروايات حفص وشعبة وقالون وورش، بتقسيم صفحات كل رواية.",
           rel="../", rich=True, bodycls="inner",

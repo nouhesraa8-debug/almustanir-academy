@@ -9,5 +9,17 @@
     "note": "صفحات مصحف التجويد الملوّن، تُقرأ صفحة صفحة.",
     "publisher": "دار المعرفة (نسخة مصورة)",
     "source": "https://archive.org/details/moshaf-tajwed-qaloun"
+  },
+  "warsh": {
+    "title": "المصحف المجوّد الملوّن برواية ورش عن نافع",
+    "short": "المصحف المجوّد — ورش",
+    "riwayah": "ورش عن نافع",
+    "dir": "quran-warsh",
+    "count": 604,
+    "pattern": "page-%03d.jpg",
+    "note": "صفحات مصحف التجويد الملوّن، تُقرأ صفحة صفحة.",
+    "kicker": "مصحف التجويد — ورش",
+    "publisher": "دار المعرفة (نسخة مصورة) — مصحف التجويد الواضح، طبعة ١٤٣٦هـ",
+    "source": "https://archive.org/details/mus7af_warsh"
   }
 }
