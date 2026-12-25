@@ -981,6 +981,10 @@ def main():
     red.append("/downloads/sharh/fath-al-aqfal.pdf /books/ 301")
     red.append("/books/sharh/fath-al-aqfal /books/ 301")
     red.append("/books/sharh/fath-al-aqfal.html /books/ 301")
+    # روابط قديمة كانت بتوصل 404: /books/<slug> بقت /mutoon/<slug>
+    for _m in MUTOON:
+        _s = _m["slug"]
+        red += [f"/books/{_s} /mutoon/{_s} 301", f"/books/{_s}.html /mutoon/{_s} 301"]
     (PUB / "_redirects").write_text("\n".join(red) + "\n", encoding="utf-8")
     (PUB / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {BASE}/sitemap.xml\n", encoding="utf-8")
     # ads.txt: بيفضل فاضي لحد ما يتحط معرّف ناشر أدسنس المعتمد.
