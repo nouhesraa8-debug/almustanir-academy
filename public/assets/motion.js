@@ -40,7 +40,8 @@
   var prog=document.createElement('div'); prog.id='prog'; document.body.appendChild(prog);
   function updProg(){
     var h=document.documentElement.scrollHeight-window.innerHeight;
-    prog.style.width=(h>0? Math.min(100,(window.scrollY/h)*100):0)+'%';
+    var p=h>0? Math.min(1,Math.max(0,window.scrollY/h)):0;
+    prog.style.transform='scaleX('+p.toFixed(4)+')';
   }
   window.addEventListener('scroll',updProg,{passive:true}); updProg();
 

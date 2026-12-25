@@ -645,8 +645,9 @@ body.home .skip{color:#fff}
 @media (max-width:820px){#gl{opacity:.55}}
 
 /* شريط تقدم السكرول */
-#prog{position:fixed;top:0;inset-inline-start:0;height:3px;width:0;z-index:80;
-  background:linear-gradient(90deg,#c9a24a,#e8d6a4);transform-origin:right center;pointer-events:none}
+#prog{position:fixed;top:0;inset-inline-start:0;height:3px;width:100%;z-index:80;
+  background:linear-gradient(90deg,#c9a24a,#e8d6a4);transform:scaleX(0);transform-origin:right center;
+  pointer-events:none;will-change:transform}
 body.home header.site{border-bottom:none}
 /* نبض/دوران اللوجو */
 @keyframes logospin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
@@ -1032,4 +1033,31 @@ html.rv .rv-i.rv-in.btn:active{transform:scale(.95)}
 @media (max-width:860px){
   .about-2col{grid-template-columns:1fr;gap:18px}
   .about-photo img{max-width:100%}
+}
+
+/* ===== حركة السكرول (٢٥/١٢): هيدر + بارالاكس + شريط تقدم — transform/opacity فقط ===== */
+.brand img{transition:transform .35s cubic-bezier(.22,.61,.36,1)}
+header.site{transition:transform .3s cubic-bezier(.22,.61,.36,1)}
+header.site::after{content:"";position:absolute;left:0;right:0;bottom:-8px;height:8px;
+  box-shadow:0 5px 16px rgba(8,48,31,.13);opacity:0;transition:opacity .35s ease;pointer-events:none}
+html.hd header.site::after{opacity:1}
+html.hd .brand img{transform:scale(.92)}
+/* شريط علوي رفيع يظهر مع الطلوع بعد ما تعدّي أول الصفحة */
+html.hd-sticky header.site{position:fixed;top:0;inset-inline:0;z-index:70;
+  background:rgba(253,252,248,.97);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);
+  transform:translateY(-104%);transition:transform .32s cubic-bezier(.22,.61,.36,1)}
+html.hd-show header.site{transform:translateY(0)}
+html.hd-sticky header.site .brand{color:var(--green-900)}
+html.hd-sticky header.site .brand span small{color:var(--muted)}
+html.hd-sticky header.site nav.main a{color:#33443b}
+html.hd-sticky header.site nav.main a:hover{background:#eef3f0;color:#0b3a2b}
+html.hd-sticky header.site nav.main a[aria-current="page"]{background:rgba(201,162,74,.16);color:#7a5a12}
+.hdprog{position:fixed;left:0;right:0;top:0;height:3px;z-index:80;pointer-events:none;
+  background:linear-gradient(90deg,#c9a24a,#e8d6a4);
+  transform:scaleX(0);transform-origin:right center;opacity:0;transition:opacity .3s ease;will-change:transform}
+html.hd .hdprog{opacity:1}
+.plx{will-change:transform}
+@media (prefers-reduced-motion:reduce){
+  .hdprog{display:none}
+  html.hd-sticky header.site{transition:none}
 }
