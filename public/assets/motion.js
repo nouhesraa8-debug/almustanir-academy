@@ -180,3 +180,30 @@
 })();
 
 
+
+
+/* ===== ظهور الكروت والأقسام عند النزول: مرة واحدة لكل عنصر ===== */
+(function(){
+  var d=document.documentElement;
+  var reduce=window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(reduce || !('IntersectionObserver' in window)) return;
+  var els=[].slice.call(document.querySelectorAll(
+    '.cards > *, .mgrid > *, .overcards > *, .cat, .block, .sect-head, .acc, .about-fig'));
+  if(!els.length) return;
+  d.classList.add('rv');
+  els.forEach(function(e){ e.classList.add('rv-i'); });
+  var fired=false;
+  var io=new IntersectionObserver(function(entries){
+    fired=true;
+    entries.forEach(function(en){
+      if(!en.isIntersecting) return;
+      var el=en.target, i=els.indexOf(el);
+      el.style.transitionDelay=(Math.min(i,5)*70)+'ms';
+      el.classList.add('rv-in');
+      io.unobserve(el);
+    });
+  },{threshold:0.15, rootMargin:'0px 0px -4% 0px'});
+  els.forEach(function(e){ io.observe(e); });
+  // لو الـobserver ما اشتغلتش أصلًا (متصفح قديم/خطأ)، نكشف الكل بدل ما يفضل مخفي
+  setTimeout(function(){ if(!fired){ els.forEach(function(e){ e.classList.add('rv-in'); }); } },1600);
+})();

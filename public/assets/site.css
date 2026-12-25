@@ -869,9 +869,10 @@ html.js .btn:active{transform:translateY(0) scale(.985);transition-duration:.09s
 @media (hover:none){
   .card:hover,.mitem:hover,.brow:hover,.lrow:hover,.shrow:hover,.vcard:hover,.btn:hover{transform:none}
   .card:active,.mitem:active,.brow:active,.lrow:active,.shrow:active,.vcard:active{
-    transform:scale(.985);box-shadow:0 4px 12px rgba(8,48,31,.10);
+    transform:scale(.97);box-shadow:0 2px 8px rgba(8,48,31,.14);
+    transition-duration:.09s;
   }
-  .btn:active{transform:scale(.96)}
+  .btn:active{transform:scale(.95)}
 }
 @media (prefers-reduced-motion: reduce){
   .card,.mitem,.brow,.lrow,.shrow,.vcard,.btn{transition:none!important}
@@ -880,22 +881,17 @@ html.js .btn:active{transform:translateY(0) scale(.985);transition-duration:.09s
 }
 
 
-/* ===== ظهور الكروت: CSS خالص، المحتوى ظاهر افتراضيًا ===== */
-@media (prefers-reduced-motion: no-preference){
-  html.js .card, html.js .mitem, html.js .vcard, html.js .brow,
-  html.js .lrow, html.js .shrow, html.js .cat{
-    animation:riseIn .5s cubic-bezier(.22,.61,.36,1) backwards;
-  }
-  html.js .cards > *:nth-child(2), html.js .mgrid > *:nth-child(2){animation-delay:.05s}
-  html.js .cards > *:nth-child(3), html.js .mgrid > *:nth-child(3){animation-delay:.1s}
-  html.js .cards > *:nth-child(4), html.js .mgrid > *:nth-child(4){animation-delay:.15s}
-  html.js .cards > *:nth-child(n+5), html.js .mgrid > *:nth-child(n+5){animation-delay:.2s}
-}
-@keyframes riseIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 
 /* أمان: كروت المتون/الأقسام ظاهرة دايمًا حتى لو نسخة قديمة من الصفحة لسه في الكاش */
 html.js .reveal.card:not(:hover):not(:active), html.js .reveal.mitem:not(:hover):not(:active),
 html.js .reveal.vcard:not(:hover):not(:active), html.js .reveal.brow:not(:hover):not(:active),
 html.js .reveal.lrow:not(:hover):not(:active), html.js .reveal.shrow:not(:hover):not(:active){
   opacity:1!important;transform:none!important;
+}
+
+/* ===== ظهور عند النزول (IntersectionObserver) — المحتوى ظاهر لو الجافاسكريبت وقف ===== */
+@media (prefers-reduced-motion: no-preference){
+  html.rv .rv-i{opacity:0;transform:translateY(20px);
+    transition:opacity .36s ease, transform .36s cubic-bezier(.22,.61,.36,1)}
+  html.rv .rv-i.rv-in{opacity:1;transform:none}
 }
