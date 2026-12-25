@@ -92,7 +92,7 @@ JS = r"""
       q=document.getElementById('qpq'), note=document.getElementById('qpnote');
   function ar(n){return String(n).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d];});}
   function pad(n,w){n=String(n);while(n.length<w)n='0'+n;return n;}
-  var cur=1, loaded={};
+  var cur=1, loaded={}, timer=null;
   function url(p){
     var n=p+off;
     if(base.indexOf('%s')>-1) return base.replace('%s', pad(n,padw))+suf;
@@ -109,6 +109,10 @@ JS = r"""
     img.classList.add('load');
     img.onerror=function(){ var f=fburl(p); if(f&&img.src.indexOf(f)<0){ img.onerror=null; img.src=f; } };
     img.src=u;
+    if(timer) clearTimeout(timer);
+    timer=setTimeout(function(){
+      if(img.naturalWidth===0){ var f=fburl(cur); if(f&&img.src.indexOf(f)<0){ img.onerror=null; img.src=f; } }
+    },7000);
     img.alt='صفحة '+ar(p)+' من '+root.dataset.short;
     cs.forEach(function(e){e.textContent=ar(p)+' / '+ar(cnt);});
     ps.forEach(function(b){b.disabled=(p<=1);});
@@ -118,7 +122,7 @@ JS = r"""
     [p+1,p-1].forEach(function(x){ if(x>=1&&x<=cnt&&!loaded[x]){ var i=new Image(); i.src=url(x); loaded[x]=1; } });
     if(history.replaceState) history.replaceState(null,'','?p='+p);
   }
-  img.addEventListener('load',function(){img.classList.remove('load');});
+  img.addEventListener('load',function(){ if(timer) clearTimeout(timer); img.classList.remove('load'); });
   ps.forEach(function(b){b.addEventListener('click',function(){paint(cur-1);});});
   ns.forEach(function(b){b.addEventListener('click',function(){paint(cur+1);});});
   if(form){form.addEventListener('submit',function(e){e.preventDefault();paint(+inp.value||cur);inp.blur();});}
