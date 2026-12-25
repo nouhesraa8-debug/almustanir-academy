@@ -247,6 +247,20 @@ def matn_cards(rel=""):
 MATN_NAMES = dict((m["slug"], m.get("short") or m.get("title") or m["slug"]) for m in MUTOON)
 
 
+def lesson_sizes():
+    """أحجام ملفات الدروس من مجلد public/durus (pdf/pptx لكل درس)."""
+    out = {}
+    for n in range(1, 11):
+        e = {}
+        for ext in ("pdf", "pptx"):
+            f = PUB / "durus" / f"lesson-{n:02d}.{ext}"
+            if f.exists():
+                e[ext] = f.stat().st_size
+        if e:
+            out[n] = e
+    return out
+
+
 def books_body():
     return (f'<div class="phead"><div class="wrap">'
             f'<span class="kicker">المكتبة الكلاسيكية</span><h1>الكتب</h1>'
@@ -587,6 +601,13 @@ def main():
     for f in ("logo.png", "brand.jpg", "about-card.png", "og.jpg"):
         shutil.copy(DATA / f, PUB / "assets" / f)
 
+    # ملفات دروس الدورة (PDF + PowerPoint) تتنسخ لكل بناء
+    if (DATA / "durus").exists():
+        (PUB / "durus").mkdir(parents=True, exist_ok=True)
+        for f in (DATA / "durus").iterdir():
+            if f.is_file():
+                shutil.copy(f, PUB / "durus" / f.name)
+
     # الرئيسية
     hero = f"""<div class="hhero">
       <div class="hglow"></div>
@@ -806,7 +827,7 @@ def main():
 
     # الأقسام الجديدة
     pages = [
-        ("durus/index.html", "الدروس والدورات", sections.lessons_page(esc, to_ar), "دروس",
+        ("durus/index.html", "الدروس والدورات", sections.lessons_page(esc, to_ar, lesson_sizes()), "دروس",
          "دورة المستنير في علم التجويد: عشرة دروس كاملة."),
         ("board/index.html", "سبورة المستنير", sections.board_page(esc, SITE), "السبورة",
          "سبورة المستنير التفاعلية: عرض المتون والشرح المباشر."),

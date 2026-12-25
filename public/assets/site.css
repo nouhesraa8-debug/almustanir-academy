@@ -950,3 +950,13 @@ html.rv .rv-i.rv-in.btn:active{transform:scale(.95)}
 @media (prefers-reduced-motion: reduce){
   html.rv .cards > .rv-i, html.rv .cards > .rv-i > *{opacity:1!important;transform:none!important}
 }
+
+/* ===== صفحة الدروس: أزرار الملفات ===== */
+.lrow .lbody{flex:1 1 auto;min-width:0}
+.lrow .lmeta{font-size:12px;color:var(--muted);margin-top:6px}
+.lrow .lact{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-inline-start:auto}
+@media (max-width:640px){
+  .lrow{flex-wrap:wrap}
+  .lrow .lact{width:100%;margin-inline-start:0;margin-top:10px}
+  .lrow .lact .btn{flex:1 1 45%;justify-content:center}
+}

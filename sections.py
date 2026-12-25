@@ -56,15 +56,31 @@ def links():
 def videos():
     return load("videos.json", [])
 
-def lessons_page(esc, to_ar):
-    rows = "".join(
-        f'<div class="lrow"><div class="lnum">{to_ar(i+1)}</div>'
-        f'<div><div class="lname">الدرس {to_ar(i+1)}: {esc(t)}</div><div class="ldesc">{esc(d)}</div></div></div>'
-        for i, (t, d) in enumerate(COURSE["lessons"]))
+def lessons_page(esc, to_ar, sizes=None):
+    sizes = sizes or {}
+    def kb(n):
+        return f'{round(n/1024)} ك.ب'
+    rows = []
+    for i, (t, d) in enumerate(COURSE["lessons"]):
+        n = i + 1
+        sz = sizes.get(n) or sizes.get(str(n)) or {}
+        meta = []
+        if sz.get("pdf"): meta.append(f'PDF · {kb(sz["pdf"])}')
+        if sz.get("pptx"): meta.append(f'PowerPoint · {kb(sz["pptx"])}')
+        rows.append(
+            f'<div class="lrow"><div class="lnum">{to_ar(n)}</div>'
+            f'<div class="lbody"><div class="lname">الدرس {to_ar(n)}: {esc(t)}</div>'
+            f'<div class="ldesc">{esc(d)}</div>'
+            f'<div class="lmeta">{" · ".join(meta)}</div></div>'
+            f'<div class="lact">'
+            f'<a class="btn gold small" href="lesson-{n:02d}.pdf" target="_blank" rel="noopener">افتح الدرس</a>'
+            f'<a class="btn ghost small" href="lesson-{n:02d}.pptx" download>PowerPoint</a>'
+            f'</div></div>')
+    rows = "".join(rows)
     return f"""<div class="wrap" style="padding:26px 0 10px">
       <div class="lesson-head"><h1>{esc(COURSE["title"])}</h1><p>{esc(COURSE["desc"])}</p></div>
       <div class="note" style="margin-bottom:18px">الدروس العشرة كاملة: {to_ar(256)} شريحة، وكل درس بمراجعه.
-      تُرفع ملفات الدروس (عرض تقديمي وملفات PDF) على الموقع، ويظهر زر التحميل في كل درس عند رفع ملفه.</div>
+      كل درس متاح كملف PDF للقراءة، وملف PowerPoint للتحميل والتعديل.</div>
       <div class="llist">{rows}</div>
       <div class="cards" style="margin-top:24px">
         <a class="card" href="../mutoon/tuhfat-al-atfal.html"><h3>متن الدورة</h3>
