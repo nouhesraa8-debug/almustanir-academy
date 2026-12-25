@@ -386,9 +386,22 @@ def pages_viewer(slug, cfg, path=None, img_prefix="../../matn-pages",
             f'<button class="btn ghost small" id="nx" type="button">التالي</button></div>'
             f'<div class="pgview">{"".join(imgs)}</div></div>')
     active = "quran/" if out.startswith("quran/") else "mutoon/"
+    prov = ""
+    if cfg.get("publisher") or cfg.get("source"):
+        import json as _json
+        ld = {"@context": "https://schema.org", "@type": "Book",
+              "name": cfg["title"], "inLanguage": "ar",
+              "numberOfPages": cfg["count"]}
+        if cfg.get("publisher"):
+            ld["publisher"] = {"@type": "Organization", "name": cfg["publisher"]}
+        if cfg.get("source"):
+            ld["isBasedOn"] = cfg["source"]
+        prov = (f'<meta name="dcterms.publisher" content="{esc(cfg.get("publisher",""))}">'
+                f'<meta name="dcterms.source" content="{esc(cfg.get("source",""))}">'
+                f'<script type="application/ld+json">{_json.dumps(ld, ensure_ascii=False)}</script>')
     write(out, page(f'{cfg["short"]} — {SITE["name"]}', body, active=active,
           desc=f'{cfg["title"]} — {cfg["count"]} صفحة مصورة تُقرأ صفحة صفحة.',
-          rel="../", extra_js=PAGER_JS, rich=True, bodycls="inner"))
+          rel="../", extra_head=prov, extra_js=PAGER_JS, rich=True, bodycls="inner"))
 
 
 def about_block(d):
