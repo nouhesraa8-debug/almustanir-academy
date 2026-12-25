@@ -81,6 +81,7 @@ JS = r"""
 (function(){
   var root=document.getElementById('qpv'); if(!root) return;
   var cnt=+root.dataset.total, base=root.dataset.base, suf=root.dataset.suffix||'',
+      padw=+root.dataset.pad||3,
       off=+root.dataset.offset||0, fb=root.dataset.fallback||'', rw=root.dataset.rw;
   var img=document.getElementById('qpimg');
   var cs=[].slice.call(document.querySelectorAll('.qpc'));
@@ -94,8 +95,8 @@ JS = r"""
   var cur=1, loaded={};
   function url(p){
     var n=p+off;
-    if(base.indexOf('%s')>-1) return base.replace('%s', pad(n,4))+suf;
-    return base+pad(n,4)+suf;
+    if(base.indexOf('%s')>-1) return base.replace('%s', pad(n,padw))+suf;
+    return base+pad(n,padw)+suf;
   }
   function fburl(p){
     if(!fb) return '';
@@ -214,7 +215,7 @@ def body(rw, cfg, surahs, juzs):
     return (f'<div class="wrap qpv" id="qpv" data-total="{cnt}" data-rw="{rw}" '
             f'data-short="{cfg["short"]}" data-base="{cfg.get("img_base","")}" '
             f'data-suffix="{cfg.get("img_suffix","")}" data-offset="{cfg.get("offset",0)}" '
-            f'data-fallback="{cfg.get("fallback","")}" style="padding:6px 0 46px">'
+            f'data-fallback="{cfg.get("fallback","")}" data-pad="{cfg.get("pad",3)}" style="padding:6px 0 46px">'
             f'{bar}'
             f'<div class="qpsheet"><img id="qpimg" src="" alt="" loading="eager" decoding="async"></div>'
             f'{btm}{search}</div>')
