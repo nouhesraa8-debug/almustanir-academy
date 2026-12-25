@@ -960,3 +960,7 @@ html.rv .rv-i.rv-in.btn:active{transform:scale(.95)}
   .lrow .lact{width:100%;margin-inline-start:0;margin-top:10px}
   .lrow .lact .btn{flex:1 1 45%;justify-content:center}
 }
+
+/* سطر الموافقة في نموذج التسجيل */
+.st-consent{margin-top:6px;font-size:13px}
+.st-consent a{color:var(--green);text-decoration:underline}

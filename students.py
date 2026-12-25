@@ -102,6 +102,7 @@ def students_page(esc):
         <button class="st-btn" id="r-go" onclick="doRegister()">إنشاء الحساب</button>
         <div class="st-msg" id="r-msg"></div>
         <p class="st-note">مش بنطلب إيميل ولا باسورد. البيانات اللي عندنا: الاسم والسن ورقم الموبايل بس.</p>
+        <p class="st-note st-consent">بإنشاء الحساب أنت توافق على <a href="../privacy">سياسة الخصوصية</a>.</p>
       </div>
     </div>
 
