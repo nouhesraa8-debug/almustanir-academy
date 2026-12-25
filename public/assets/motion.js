@@ -207,3 +207,30 @@
   // لو الـobserver ما اشتغلتش أصلًا (متصفح قديم/خطأ)، نكشف الكل بدل ما يفضل مخفي
   setTimeout(function(){ if(!fired){ els.forEach(function(e){ e.classList.add('rv-in'); }); } },1600);
 })();
+
+
+/* ===== ضغطة اللمس: استجابة واضحة على الموبايل (نمط مباشر) ===== */
+(function(){
+  var sel='.card,.mitem,.brow,.lrow,.shrow,.vcard,.btn';
+  function press(el){
+    el.style.transition='transform .09s ease, box-shadow .09s ease';
+    el.style.transform=(el.classList.contains('btn')?'scale(.95)':'scale(.97)');
+    el.style.boxShadow='0 2px 8px rgba(8,48,31,.16)';
+  }
+  function release(el){
+    el.style.transform=''; el.style.boxShadow='';
+    setTimeout(function(){ el.style.transition=''; },180);
+  }
+  document.addEventListener('touchstart',function(e){
+    var el=e.target.closest?e.target.closest(sel):null;
+    if(el) press(el);
+  },{passive:true});
+  document.addEventListener('touchend',function(e){
+    var el=e.target.closest?e.target.closest(sel):null;
+    if(el) setTimeout(function(){release(el);},110);
+  },{passive:true});
+  document.addEventListener('touchcancel',function(e){
+    var el=e.target.closest?e.target.closest(sel):null;
+    if(el) release(el);
+  },{passive:true});
+})();

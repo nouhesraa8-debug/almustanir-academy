@@ -895,3 +895,17 @@ html.js .reveal.lrow:not(:hover):not(:active), html.js .reveal.shrow:not(:hover)
     transition:opacity .36s ease, transform .36s cubic-bezier(.22,.61,.36,1)}
   html.rv .rv-i.rv-in{opacity:1;transform:none}
 }
+
+/* الضغط والمرور لازم يتغلبوا على حالة الظهور (rv-in) */
+html.rv .rv-i.rv-in:hover{transform:translateY(-3px)}
+html.rv .rv-i.rv-in:active{transform:scale(.97);transition-duration:.09s}
+html.rv .rv-i.rv-in.btn:hover{transform:translateY(-2px)}
+html.rv .rv-i.rv-in.btn:active{transform:scale(.95)}
+
+/* ضغطة اللمس: كلاس من الجافاسكريبت (أوضح وأثبت من :active على الموبايل) */
+.card.press, .mitem.press, .brow.press, .lrow.press, .shrow.press, .vcard.press{
+  transform:scale(.97)!important;
+  box-shadow:0 2px 8px rgba(8,48,31,.16)!important;
+  transition-duration:.09s!important;
+}
+.btn.press{transform:scale(.95)!important;transition-duration:.09s!important}
