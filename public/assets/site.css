@@ -890,3 +890,9 @@ html.js .btn:active{transform:translateY(0) scale(.985);transition-duration:.09s
   html.js .cards > *:nth-child(n+5), html.js .mgrid > *:nth-child(n+5){animation-delay:.2s}
 }
 @keyframes riseIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* أمان: كروت المتون/الأقسام ظاهرة دايمًا حتى لو نسخة قديمة من الصفحة لسه في الكاش */
+html.js .reveal.card, html.js .reveal.mitem, html.js .reveal.vcard,
+html.js .reveal.brow, html.js .reveal.lrow, html.js .reveal.shrow{
+  opacity:1!important;transform:none!important;
+}
