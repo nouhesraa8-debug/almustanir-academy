@@ -77,7 +77,7 @@
   var d=document.documentElement;
   var rm=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)');
   if(rm&&rm.matches) return;
-  var sel='.card,.mitem,.vcard,.acc,.shrow,.sect-head,.contact-ch,.steps>li,.about-fig,.hero-art';
+  var sel='.acc,.sect-head,.contact-ch,.steps>li,.about-fig,.hero-art';
   var els=[].slice.call(document.querySelectorAll(sel));
   if(!('IntersectionObserver' in window)) return;
   els.forEach(function(el,i){
@@ -92,6 +92,8 @@
     });
   },{rootMargin:'0px 0px -8% 0px',threshold:0.06});
   els.forEach(function(el){ io.observe(el); });
+  // أمان: لو أي عنصر فضل مخفي لأي سبب، يظهر بعد ١.٥ ثانية
+  setTimeout(function(){ els.forEach(function(el){ el.classList.add('in'); }); },1500);
   // fade between pages
   document.addEventListener('click',function(e){
     if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey) return;
