@@ -524,7 +524,7 @@ footer.site{background:var(--brand-700)}
 html.js body{animation:pagein .2s ease-out both}
 @keyframes pagein{from{opacity:0}to{opacity:1}}
 html.leaving body{opacity:0;transition:opacity .1s ease-out}
-html.js .reveal{opacity:0;transform:translateY(12px);
+html.js .reveal{opacity:0;transform:translateY(8px);
   transition:opacity .26s ease-out,transform .26s ease-out}
 html.js .reveal.in{opacity:1;transform:none}
 
@@ -556,7 +556,7 @@ footer.site{margin-top:auto;margin-bottom:0}
 footer.site .wrap{padding-bottom:0}
 
 /* ---- حركة غنية (GSAP) ---- */
-html.rich .reveal{opacity:1!important;transform:none!important}
+/* الكروت بتظهر بحركة خفيفة على الصفحات الغنية كمان (شيلنا التعطيل) */
 .hero-copy h1 .w,.sect-head h2 .w{display:inline-block;will-change:transform}
 .cursor-light{position:fixed;top:0;left:0;width:420px;height:420px;margin:-210px 0 0 -210px;
   border-radius:50%;pointer-events:none;z-index:1;
@@ -858,12 +858,12 @@ body.inner nav.main a[aria-current="page"]{background:rgba(201,162,74,.16);color
   transition:transform .2s ease, box-shadow .2s ease, border-color .2s ease,
              background-color .2s ease, color .2s ease;
 }
-.card:hover,.mitem:hover,.brow:hover,.lrow:hover,.shrow:hover,.vcard:hover{transform:translateY(-3px)}
-.btn:hover{transform:translateY(-2px)}
-.card:active,.mitem:active,.brow:active,.lrow:active,.shrow:active,.vcard:active{
+html.js .card:hover,html.js .mitem:hover,html.js .brow:hover,html.js .lrow:hover,html.js .shrow:hover,html.js .vcard:hover{transform:translateY(-3px)}
+html.js .btn:hover{transform:translateY(-2px)}
+html.js .card:active,html.js .mitem:active,html.js .brow:active,html.js .lrow:active,html.js .shrow:active,html.js .vcard:active{
   transform:translateY(-1px) scale(.995);transition-duration:.09s;
 }
-.btn:active{transform:translateY(0) scale(.985);transition-duration:.09s}
+html.js .btn:active{transform:translateY(0) scale(.985);transition-duration:.09s}
 @media (hover:none){
   .card:hover,.mitem:hover,.brow:hover,.lrow:hover,.shrow:hover,.vcard:hover,.btn:hover{transform:none}
   .card:active,.mitem:active,.brow:active,.lrow:active,.shrow:active,.vcard:active{
@@ -876,3 +876,4 @@ body.inner nav.main a[aria-current="page"]{background:rgba(201,162,74,.16);color
   .card:hover,.mitem:hover,.brow:hover,.lrow:hover,.shrow:hover,.vcard:hover,
   .card:active,.mitem:active,.btn:hover,.btn:active{transform:none!important}
 }
+

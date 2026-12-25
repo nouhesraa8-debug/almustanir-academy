@@ -70,7 +70,7 @@
       g.to(lede,{yPercent:-6,ease:'none',scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom top',scrub:.8}});
     }
     /* ظهور الأقسام والكروت */
-    g.utils.toArray('.block, .sect-head, .cards > *, .mgrid > *, .cat').forEach(function(el){
+    g.utils.toArray('.block').forEach(function(el){
       g.from(el,{y:8,opacity:0,duration:.5,ease:'power2.out',clearProps:'transform,opacity',
         scrollTrigger:{trigger:el,start:'top 90%',once:true}});
     });
@@ -181,3 +181,5 @@
     }
   }
 })();
+
+
