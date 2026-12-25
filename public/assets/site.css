@@ -896,7 +896,7 @@ html.js .reveal.lrow:not(:hover):not(:active), html.js .reveal.shrow:not(:hover)
 @media (prefers-reduced-motion: no-preference){
   html.rv .rv-i{opacity:0;transform:translateY(38px);
     transition:opacity .45s ease, transform .58s cubic-bezier(.22,.61,.36,1)}
-  html.rv .rv-i:nth-child(odd){transform:translateX(-34px) translateY(18px)}
+  html.rv .rv-i:nth-child(odd){transform:translateY(28px)}
   html.rv .rv-i.rv-in{transform:none}
   html.rv .rv-i.rv-in{opacity:1;transform:none}
 }
