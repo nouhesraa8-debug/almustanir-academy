@@ -1115,3 +1115,5 @@ html.js .orn.on path,html.js .orn.on circle{stroke-dashoffset:0}
 .var-note ul{max-height:none}
 .nthr .nthr-p{margin:0 0 10px;line-height:1.95}
 .nthr .nthr-p:last-child{margin-bottom:0}
+.notes-body{margin-top:10px;line-height:1.9;font-size:.95em;color:#33443b}
+.notes-body div{padding:1px 0}

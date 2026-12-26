@@ -662,6 +662,11 @@ def source_block(d):
     out = []
     if d.get("source"):
         out.append(f'<div class="note src-note"><b>المصدر:</b> {esc(d["source"])}</div>')
+    if d.get("notes_text"):
+        _lines = "".join(f"<div>{esc(x)}</div>" if x.strip() else "<div>&nbsp;</div>"
+                         for x in d["notes_text"].split("\n"))
+        out.append('<details class="var-note"><summary>ملاحظات على النص</summary>'
+                   f'<div class="notes-body">{_lines}</div></details>')
     vs = d.get("variants") or []
     if vs:
         rows = "".join(f'<li><b>البيت {to_ar(v["n"])}:</b> {esc(v["alt"])}</li>' for v in vs)
