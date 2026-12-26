@@ -1111,3 +1111,7 @@ html.js .orn.on path,html.js .orn.on circle{stroke-dashoffset:0}
 .var-note summary{cursor:pointer;font-weight:700;color:#0b3a2b}
 .var-note ul{margin:10px 0 0;padding-inline-start:18px}
 .var-note li{margin:0 0 6px;line-height:1.85}
+.var-intro{margin:10px 0 0;line-height:1.9;font-size:.95em;color:#33443b}
+.var-note ul{max-height:none}
+.nthr .nthr-p{margin:0 0 10px;line-height:1.95}
+.nthr .nthr-p:last-child{margin-bottom:0}

@@ -665,8 +665,10 @@ def source_block(d):
     vs = d.get("variants") or []
     if vs:
         rows = "".join(f'<li><b>البيت {to_ar(v["n"])}:</b> {esc(v["alt"])}</li>' for v in vs)
+        intro = (f'<p class="var-intro">{esc(d["variants_intro"])}</p>'
+                 if d.get("variants_intro") else "")
         out.append('<details class="var-note"><summary>اختلاف النسخ في '
-                   f'{to_ar(len(vs))} أبيات</summary><ul>{rows}</ul></details>')
+                   f'{to_ar(len(vs))} موضعًا</summary>{intro}<ul>{rows}</ul></details>')
     return "".join(out)
 
 def matn_page(slug, d):
@@ -711,7 +713,8 @@ def matn_page(slug, d):
                     inner = ""
                     if b.get("title"):
                         inner += f'<span class="ititle" style="display:block;font-weight:700;margin-bottom:6px">{esc(b["title"])}</span>'
-                    inner += f'<span class="hemi">{esc(b["text"])}</span>'
+                    _paras = [x.strip() for x in b["text"].split("\n\n") if x.strip()]
+                    inner += "".join(f'<p class="nthr-p">{esc(x)}</p>' for x in _paras)
                     if b.get("takhrij"):
                         inner += (f'<span class="takhrij" style="display:block;margin-top:8px;'
                                   f'font-size:.86em;opacity:.8">{esc(b["takhrij"])}</span>')
