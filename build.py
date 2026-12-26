@@ -658,6 +658,17 @@ SEARCH_JS = """
 </script>
 """
 
+def source_block(d):
+    out = []
+    if d.get("source"):
+        out.append(f'<div class="note src-note"><b>المصدر:</b> {esc(d["source"])}</div>')
+    vs = d.get("variants") or []
+    if vs:
+        rows = "".join(f'<li><b>البيت {to_ar(v["n"])}:</b> {esc(v["alt"])}</li>' for v in vs)
+        out.append('<details class="var-note"><summary>اختلاف النسخ في '
+                   f'{to_ar(len(vs))} أبيات</summary><ul>{rows}</ul></details>')
+    return "".join(out)
+
 def matn_page(slug, d):
     title = d.get("title") or slug
     short = d.get("short") or title
@@ -678,7 +689,7 @@ def matn_page(slug, d):
             f'<div class="matn-head"><h1>{esc(title)}</h1><div class="meta">{"".join(meta)}</div></div>'
             + ((f'<p style="margin:10px 0 0"><a class="btn ghost small" href="{slug}-pages">'
                 f'نسخة مصورة: {to_ar(PAGES[slug]["count"])} صفحة</a></p>') if slug in PAGES else ""),
-            about_block(d), download_block(slug), sharh_section(slug)]
+            about_block(d), download_block(slug), source_block(d), sharh_section(slug)]
     if bayts or items:
         _u = d.get("unit") or ("حديث" if d.get("format") == "hadith" else "باب")
         _lbl = {"حديث": "الأحاديث", "باب": "الأبواب", "فصل": "الفصول",
