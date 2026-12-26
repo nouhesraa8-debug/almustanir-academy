@@ -672,8 +672,13 @@ def source_block(d):
         rows = "".join(f'<li><b>البيت {to_ar(v["n"])}:</b> {esc(v["alt"])}</li>' for v in vs)
         intro = (f'<p class="var-intro">{esc(d["variants_intro"])}</p>'
                  if d.get("variants_intro") else "")
-        out.append('<details class="var-note"><summary>اختلاف النسخ في '
-                   f'{to_ar(len(vs))} موضعًا</summary>{intro}<ul>{rows}</ul></details>')
+        _n = len(vs)
+        _lbl = ("في موضع واحد" if _n == 1 else
+                "في موضعين" if _n == 2 else
+                f"في {to_ar(_n)} مواضع" if _n <= 10 else
+                f"في {to_ar(_n)} موضعًا")
+        out.append(f'<details class="var-note"><summary>اختلاف النسخ {_lbl}'
+                   f'</summary>{intro}<ul>{rows}</ul></details>')
     return "".join(out)
 
 def matn_page(slug, d):
